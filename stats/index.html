@@ -175,7 +175,7 @@ function draw(data) {
   const range = RANGES.find(([value]) => value === data.days);
   const {total, before} = data;
   const change = (now, then) => {
-    if (!then) return now ? 'none the period before' : '';
+    if (!then) return now ? `none in the ${range[1]} before` : '';
     const ratio = (now - then) / then;
     return `${ratio >= 0 ? '+' : ''}${Math.round(ratio * 100)}% on the ${range[1]} before`;
   };
