@@ -1,0 +1,13 @@
+# The worker behind the site's private visits page (stats/). Its setup is in README.md beside it.
+name = "zypec-site-stats"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+# Served at its workers.dev address, which stats/index.html names. Preview URLs, a separate address
+# for every uploaded version, are of no use to a worker nobody reviews in branches.
+workers_dev = true
+preview_urls = false
+
+[vars]
+# The pages allowed to read the visits from a browser: the published site, and a local copy served
+# with `python3 -m http.server 8000`. Neither gets anything without the key.
+ALLOWED_ORIGINS = "https://zypec.github.io, http://localhost:8000"

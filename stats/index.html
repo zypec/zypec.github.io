@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visits</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235b3a9e'/%3E%3Cpath fill='%23fff' d='M30.88 73 30.37 71.94 52.7 32.1 56.61 27.21 41.82 28.14 38.27 39.11 32.96 38.31 33.57 25.45H68.93L69.57 26.41L47.3 66.12L43.52 71.21L59.17 69.7L64.03 57.64L69.57 58.66L67.9 73Z'/%3E%3C/svg%3E">
+<script>
+try {
+  const theme = localStorage.getItem('zypec-theme') || localStorage.getItem('pp-theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+} catch (unavailable) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz,wght@18..144,600;18..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/front.css">
+<style>
+/* The portfolio's own purple, as on its front page. */
+:root{--accent:#5b3a9e; --accent-ink:#4c2f86; --accent-soft:#5b3a9e12; --accent-line:#5b3a9e40;
+  --track:color-mix(in srgb,var(--accent) 14%,var(--panel)); --other:#bdb7c6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --accent:#b9a2f0; --accent-ink:#c9b6f5; --accent-soft:#b9a2f017; --accent-line:#b9a2f045; --other:#4d4559}}
+:root[data-theme=dark]{--accent:#b9a2f0; --accent-ink:#c9b6f5; --accent-soft:#b9a2f017; --accent-line:#b9a2f045; --other:#4d4559}
+
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.head .lede{margin:0}
+.ranges{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:var(--panel)}
+.ranges button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink-2);padding:6px 14px;border-radius:999px;cursor:pointer}
+.ranges button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.ranges button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:8px 0 16px}
+.tile{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px 18px}
+.tile b{display:block;font-size:32px;font-weight:650;letter-spacing:-.025em;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13.5px}
+.tile .change{display:block;margin-top:2px;font-size:13px;color:var(--ink-2)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:18px 20px 16px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card h3{margin:0 0 2px;font-size:15.5px}
+.card .said{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.card .empty{color:var(--muted);font-size:13.5px;border:1px dashed var(--line-2);border-radius:var(--r-sm);padding:12px 14px;margin:0}
+
+.rank{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.rank li{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 6.4em;gap:10px;align-items:center;font-size:13px}
+.rank .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.rank .name.code{font-family:var(--mono);font-size:12px}
+.rank .bar{height:14px;display:flex;align-items:center}
+.rank .bar i{display:block;height:14px;min-width:2px;background:var(--accent);border-radius:0 4px 4px 0}
+.rank li.other .bar i{background:var(--other)}
+.rank .value{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.rank .value small{color:var(--muted);font-size:12px;margin-left:5px}
+
+.chart svg{display:block;overflow:visible}
+.chart .views{fill:var(--track)}
+.chart .visits{fill:var(--accent)}
+.chart .slot:hover .views{fill:var(--accent-line)}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.chart .axis{stroke:var(--line-2)}
+.keys{display:flex;gap:16px;margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--panel);border:1px solid var(--line-2);
+  border-radius:var(--r-sm);padding:8px 10px;font-size:13px;box-shadow:0 6px 24px #0002;white-space:nowrap}
+.tip b{display:block;color:var(--ink)}
+.tip span{display:block;color:var(--ink-2)}
+
+.gate{max-width:420px;display:grid;gap:10px}
+.gate label{font-size:14px;color:var(--ink-2)}
+.gate input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--panel);color:var(--ink)}
+.gate input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gate button{justify-self:start}
+.gate .error{color:#c0392b;margin:0;font-size:14px}
+.forget{margin-top:28px;font-size:13.5px;color:var(--muted)}
+.forget button{font:inherit;border:0;background:none;color:var(--accent-ink);padding:0;cursor:pointer;text-decoration:underline}
+@media (max-width:640px){
+  .rank li{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5.8em}
+  .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="var(--accent)"/><path fill="var(--bg)" d="M30.88 73 30.37 71.94 52.7 32.1 56.61 27.21 41.82 28.14 38.27 39.11 32.96 38.31 33.57 25.45H68.93L69.57 26.41L47.3 66.12L43.52 71.21L59.17 69.7L64.03 57.64L69.57 58.66L67.9 73Z"/></svg>Emre Kaya</a>
+  <nav>
+    <a href="../#projects">Projects</a>
+    <a href="../#contact">Contact</a>
+    <button id="theme" type="button" aria-live="polite"><span class="icon" aria-hidden="true"></span><span class="text"></span></button>
+  </nav>
+</header>
+<script src="../kit/island.js"></script>
+
+<main>
+  <h1 class="title">Visits</h1>
+  <div id="body"><div class="notice">Reading the latest numbers…</div></div>
+</main>
+
+<script>
+/*
+ * Who came to the site and from where, as Cloudflare Web Analytics counted it. The numbers come from
+ * workers/site-stats, which gives them only for the key; the key is asked for once and kept in this
+ * browser. This page is not linked from anywhere and is not counted itself.
+ */
+const WORKER = 'https://zypec-site-stats.zypec.workers.dev';
+const KEY = 'zypec-stats-key';
+const RANGES = [[1, '24 hours'], [7, '7 days'], [30, '30 days']];
+const PROJECTS = {'': 'Portfolio', izomap: 'Izomap', ParticlesPlus: 'Particles+', metrocrafter: 'MetroCrafter', Sudoku: 'Sudoku'};
+const SVG = 'http://www.w3.org/2000/svg';
+const body = document.getElementById('body');
+
+const number = value => Number(value || 0).toLocaleString('en-US');
+const percent = (part, whole) => !whole ? '' : (part / whole < 0.01 && part > 0 ? '<1' : Math.round(part / whole * 100)) + '%';
+const stored = () => { try { return localStorage.getItem(KEY) || ''; } catch (unavailable) { return ''; } };
+const store = key => { try { key ? localStorage.setItem(KEY, key) : localStorage.removeItem(KEY); } catch (unavailable) {} };
+let countryNames = null;
+try { countryNames = new Intl.DisplayNames(['en'], {type: 'region'}); } catch (unavailable) {}
+
+/**
+ * Builds an element. Text is always set as text, never as markup: referrers and paths are written by
+ * whoever links to the site.
+ */
+function h(tag, attributes, ...children) {
+  const element = tag.startsWith('svg:') ? document.createElementNS(SVG, tag.slice(4)) : document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key.startsWith('on')) element.addEventListener(key.slice(2), value);
+    else element.setAttribute(key, value === true ? '' : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    element.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return element;
+}
+
+const days = () => {
+  const wanted = Number(location.hash.slice(1));
+  return RANGES.some(([range]) => range === wanted) ? wanted : 7;
+};
+
+async function load() {
+  const key = stored();
+  if (!key) return gate();
+  body.replaceChildren(h('div', {class: 'notice'}, 'Reading the latest numbers…'));
+  let response;
+  try {
+    response = await fetch(`${WORKER}/v1/visits?days=${days()}`, {headers: {Authorization: `Bearer ${key}`}});
+  } catch (offline) {
+    return body.replaceChildren(h('div', {class: 'notice'}, 'The numbers could not be reached. Try again in a moment.'));
+  }
+  if (response.status === 401) { store(''); return gate('That key was not accepted.'); }
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) return body.replaceChildren(h('div', {class: 'notice'}, `The numbers could not be read: ${answer.error || response.status}`));
+  draw(answer);
+}
+
+function gate(error) {
+  const input = h('input', {id: 'key', type: 'password', autocomplete: 'current-password', required: true, spellcheck: 'false'});
+  body.replaceChildren(h('form', {class: 'gate', onsubmit: event => {
+    event.preventDefault();
+    store(input.value.trim());
+    load();
+  }},
+    h('p', {class: 'lede'}, 'This page is for the site\'s owner. The key is kept in this browser after the first time.'),
+    h('label', {for: 'key'}, 'Key'),
+    input,
+    error ? h('p', {class: 'error', role: 'alert'}, error) : null,
+    h('button', {class: 'button', type: 'submit'}, 'Open')));
+  input.focus();
+}
+
+function draw(data) {
+  const range = RANGES.find(([value]) => value === data.days);
+  const {total, before} = data;
+  const change = (now, then) => {
+    if (!then) return now ? 'none the period before' : '';
+    const ratio = (now - then) / then;
+    return `${ratio >= 0 ? '+' : ''}${Math.round(ratio * 100)}% on the ${range[1]} before`;
+  };
+
+  const ranges = h('div', {class: 'ranges', role: 'group', 'aria-label': 'Range'}, RANGES.map(([value, label]) =>
+    h('button', {type: 'button', 'aria-pressed': String(value === data.days), onclick: () => { location.hash = String(value); }}, label)));
+
+  body.replaceChildren(
+    h('div', {class: 'head'},
+      h('p', {class: 'lede'}, `The last ${range[1]} on zypec.github.io, every project and its wiki included.`),
+      ranges),
+    h('div', {class: 'tiles'},
+      tile(number(total.visits), 'visits', change(total.visits, before.visits)),
+      tile(number(total.views), 'page views', change(total.views, before.views)),
+      tile(total.visits ? (total.views / total.visits).toFixed(1) : '0', 'pages a visit', ''),
+      tile(percent(direct(data.referers), total.visits) || '0%', 'came straight in', 'with no site before them')),
+    h('div', {class: 'grid'},
+      card('Over time', data.days === 1 ? 'By the hour, in your time.' : 'By the day (UTC).', chart(data), true),
+      card('Where they came from', 'Visits by the site they came from. Apps such as Discord and many phones hide it.',
+        rank(referers(data.referers), 'visits', total.visits, 12)),
+      card('Projects', 'Page views on each part of the site.', rank(projects(data.paths), 'views', total.views, 8)),
+      card('Pages', 'The pages most read. A wiki is one page, whatever part of it is open.',
+        rank(data.paths.map(row => ({...row, code: true})), 'views', total.views, 12)),
+      card('Countries', 'Visits by where the visitor was.',
+        rank(data.countries.map(row => ({...row, name: country(row.name)})), 'visits', total.visits, 10)),
+      card('Devices', 'Visits by the kind of device.',
+        rank(data.devices.map(row => ({...row, name: row.name ? row.name[0].toUpperCase() + row.name.slice(1) : 'Unknown'})), 'visits', total.visits, 5)),
+      card('Browsers', 'Visits by browser.', rank(data.browsers.map(row => ({...row, name: row.name || 'Unknown'})), 'visits', total.visits, 8))),
+    h('p', {class: 'forget'}, `Counted up to ${new Date(data.to).toLocaleString()}. `,
+      h('button', {type: 'button', onclick: () => { store(''); gate(); }}, 'Forget the key on this browser')));
+}
+
+function tile(value, label, note) {
+  return h('div', {class: 'tile'}, h('b', null, value), h('span', null, label), note ? h('small', {class: 'change'}, note) : null);
+}
+
+function card(title, said, content, wide) {
+  return h('section', {class: wide ? 'card wide' : 'card'}, h('h3', null, title), h('p', {class: 'said'}, said), content);
+}
+
+const direct = rows => rows.filter(row => !row.name).reduce((sum, row) => sum + row.visits, 0);
+
+/** A visit is counted only when the page before was not the site's own, so the site itself drops out at 0. */
+function referers(rows) {
+  return rows.filter(row => row.visits > 0).map(row => ({...row, name: row.name ? row.name.replace(/^www\./, '') : 'Direct or hidden'}));
+}
+
+function projects(paths) {
+  const summed = new Map();
+  for (const row of paths) {
+    const part = row.name.split('/')[1] || '';
+    const name = part in PROJECTS ? PROJECTS[part] : '/' + part + '/';
+    const seen = summed.get(name) || {name, views: 0, visits: 0};
+    seen.views += row.views;
+    seen.visits += row.visits;
+    summed.set(name, seen);
+  }
+  return [...summed.values()].sort((a, b) => b.views - a.views);
+}
+
+function country(code) {
+  if (!code) return 'Unknown';
+  if (countryNames && /^[A-Z]{2}$/.test(code)) {
+    try { return countryNames.of(code) || code; } catch (unknown) {}
+  }
+  return code;
+}
+
+/** The longest bars first, and past `room` the rest folded into one gray row. */
+function rank(rows, measure, whole, room) {
+  const sorted = rows.filter(row => row[measure] > 0).sort((a, b) => b[measure] - a[measure]);
+  if (!sorted.length) return h('p', {class: 'empty'}, 'Nothing counted in this range yet.');
+  const shown = sorted.slice(0, room);
+  const rest = sorted.slice(room);
+  if (rest.length) shown.push({name: `${rest.length} more`, [measure]: rest.reduce((sum, row) => sum + row[measure], 0), other: true});
+  const top = Math.max(...shown.map(row => row[measure]));
+  return h('ol', {class: 'rank'}, shown.map(row => h('li', {class: row.other ? 'other' : null},
+    h('span', {class: row.code ? 'name code' : 'name', title: row.name}, row.name),
+    h('span', {class: 'bar'}, h('i', {style: `width:${Math.max(row[measure] / top * 100, 1)}%`})),
+    h('span', {class: 'value'}, number(row[measure]), h('small', null, percent(row[measure], whole))))));
+}
+
+/**
+ * Page views as the pale column, the visits that began there as the solid one in front of it. It is
+ * drawn at the width of its card, and again when that changes, so its words stay the size of the
+ * page's on a phone as on a wide screen.
+ */
+function chart(data) {
+  const series = data.series;
+  if (!series.some(slot => slot.views)) return h('p', {class: 'empty'}, 'Nothing counted in this range yet.');
+  const hourly = data.days === 1;
+  const when = at => hourly ? new Date(at + ':00:00Z') : new Date(at + 'T00:00:00Z');
+  const label = at => hourly
+    ? when(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
+    : when(at).toLocaleDateString([], {month: 'short', day: 'numeric', timeZone: 'UTC'});
+  const scale = niceTop(Math.max(...series.map(slot => slot.views)));
+  const tip = h('div', {class: 'tip', hidden: true});
+  const plot = h('div');
+  let drawn = 0;
+
+  const paint = () => {
+    const width = Math.max(260, Math.round(plot.clientWidth));
+    if (width === drawn) return;
+    drawn = width;
+    const height = 200, left = 34, bottom = 22, top = 8;
+    const slotWidth = (width - left) / series.length;
+    const barWidth = Math.max(2, Math.min(28, slotWidth * 0.7));
+    const y = value => top + (height - top - bottom) * (1 - value / scale);
+    const every = Math.ceil(series.length / Math.max(2, Math.floor((width - left) / 72)));
+    const svg = h('svg:svg', {viewBox: `0 0 ${width} ${height}`, width, height, role: 'img',
+      'aria-label': `Visits and page views over the last ${hourly ? '24 hours' : data.days + ' days'}`});
+    for (const tick of [0, scale / 2, scale]) {
+      svg.append(h('svg:line', {class: 'axis', x1: left, x2: width, y1: y(tick), y2: y(tick), 'stroke-dasharray': tick ? '2 4' : null}));
+      svg.append(h('svg:text', {x: left - 6, y: y(tick) + 4, 'text-anchor': 'end'}, number(tick)));
+    }
+    series.forEach((slot, index) => {
+      const x = left + index * slotWidth + (slotWidth - barWidth) / 2;
+      const group = h('svg:g', {class: 'slot'},
+        h('svg:rect', {x: left + index * slotWidth, y: top, width: slotWidth, height: height - top - bottom, fill: 'transparent'}),
+        h('svg:rect', {class: 'views', x, y: y(slot.views), width: barWidth, height: Math.max(0, y(0) - y(slot.views)), rx: 2}),
+        h('svg:rect', {class: 'visits', x, y: y(slot.visits), width: barWidth, height: Math.max(0, y(0) - y(slot.visits)), rx: 2}));
+      group.addEventListener('pointermove', event => {
+        tip.replaceChildren(h('b', null, label(slot.at)), h('span', null, `${number(slot.visits)} visits`), h('span', null, `${number(slot.views)} page views`));
+        tip.hidden = false;
+        tip.style.left = Math.max(8, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+        tip.style.top = (event.clientY - tip.offsetHeight - 10) + 'px';
+      });
+      group.addEventListener('pointerleave', () => { tip.hidden = true; });
+      svg.append(group);
+      if (index % every === 0) svg.append(h('svg:text', {x: left + index * slotWidth + slotWidth / 2, y: height - 6, 'text-anchor': 'middle'}, label(slot.at)));
+    });
+    plot.replaceChildren(svg);
+  };
+  new ResizeObserver(paint).observe(plot);
+
+  return h('div', {class: 'chart'}, plot, tip,
+    h('ul', {class: 'keys'},
+      h('li', null, h('i', {style: 'background:var(--accent)'}), 'Visits'),
+      h('li', null, h('i', {style: 'background:var(--track)'}), 'Page views')));
+}
+
+function niceTop(value) {
+  if (value <= 4) return 4;
+  const power = 10 ** Math.floor(Math.log10(value));
+  for (const step of [1, 2, 2.5, 5, 10]) if (step * power >= value) return step * power;
+  return 10 * power;
+}
+
+addEventListener('hashchange', load);
+load();
+</script>
+<script src="../kit/theme.js"></script>
+</body>
+</html>
