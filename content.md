@@ -70,11 +70,11 @@ scenes, written in a few lines of YAML or built in a web editor that shows the e
 
 ::: project
 name: Izomap
-link: izomap/
+link: Izomap/
 status: Coming soon
 color: #cf9c06
 brand: izomap
-image: izomap/gallery/fog.png
+image: Izomap/gallery/fog.png
 caption: A cathedral and a town at dusk, the land behind fading into the sky, photographed in game and printed onto maps.
 fact: What it is | Isometric photography printed onto maps
 fact: Runs on | Paper 26.3

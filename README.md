@@ -5,7 +5,7 @@ My personal site, live at <https://zypec.github.io/>.
 It has my portfolio and the pages of my projects:
 
 - [Particles+](https://zypec.github.io/ParticlesPlus/), a particle effects plugin for Minecraft servers
-- [Izomap](https://zypec.github.io/izomap/)
+- [Izomap](https://zypec.github.io/Izomap/)
 - [MetroCrafter](https://zypec.github.io/metrocrafter/)
 
 ## Layout
