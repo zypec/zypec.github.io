@@ -29,7 +29,6 @@
 ::: title
 name: Emre Kaya
 role: Statistician and software developer
-fact: Field | Statistics and software
 fact: Studied | Statistics, Mimar Sinan Fine Arts University, with High Honors
 fact: Works in | Java, Python, R
 fact: Aiming at | Data analysis and artificial intelligence
@@ -39,12 +38,10 @@ link: GitHub | https://github.com/zypec
 :::
 
 ::: about
-I have a deep interest in software, one that began when I learned Java in middle school, and I have
-[open-source projects written in Java](https://github.com/zypec) on GitHub. I graduated with High Honors
-from the Statistics department at Mimar Sinan Fine Arts University 🦉, and I plan to shape my career by
-blending my interest in software with statistics. By bringing what I know of statistics together with my
-software skills, I aim to specialize in data analysis and, above all, artificial
-intelligence.^[I also drink a lot of coffee, and brew most of it myself. I call it a hobby; the sample size suggests otherwise.]
+I started writing Java in middle school and kept at it; most of what I have built since is
+[open source on GitHub](https://github.com/zypec). I graduated in Statistics from Mimar Sinan Fine Arts
+University 🦉 with High Honors, and the work I want next is where the two meet: data analysis, and above
+all artificial intelligence.^[I also drink a lot of coffee, and brew most of it myself.]
 :::
 
 ## My Projects {#projects}
@@ -96,14 +93,11 @@ line: Marmaray | #1c5aa8
 caption: The three lines it runs currently. It has no pictures yet; it is still being built.
 fact: What it is | A Minecraft server of its own: a city run by its players
 fact: Inside it | Jobs, citizens and NPCs, candidates and elections, the one who leads the city
-fact: Runs on | Its own server, built from the ground up
+fact: Runs on | Its own server, written on Minestom
 
 A whole city in Minecraft, with İstanbul's Metrobüs, the M2 metro and Marmaray running through it. Its
 citizens live alongside NPCs, and everyone has a part: drivers, cleaners, the chiefs who keep a line on time.
 Players stand as candidates, the city votes, and the one it elects leads it.
-
-That is only the tip of the iceberg. MetroCrafter is not a plugin added to a server but a server of its own,
-built from the ground up.
 :::
 
 ### Apps
@@ -127,8 +121,7 @@ teaches the techniques one by one on real positions.
 
 ### Statistics and data
 
-*In preparation. The sample is still being collected (n = 0), and we do not publish an estimate whose
-confidence interval runs from −∞ to +∞.*
+*In preparation: n = 0 for now.*
 
 ## Toolkit
 
