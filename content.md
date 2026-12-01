@@ -87,10 +87,8 @@ link: metrocrafter/
 status: In development
 color: #1f4fa3
 brand: metrocrafter
-line: Metrobüs | #e2231a
-line: M2 Metro | #00a650
-line: Marmaray | #1c5aa8
-caption: The three lines it runs currently. It has no pictures yet; it is still being built.
+image: metrocrafter/gallery/fleet.jpg
+caption: The Metrobüs, the M2 and Marmaray, drawn from the game's own models. It is still being built, so there are no screenshots yet.
 fact: What it is | A Minecraft server of its own: a city run by its players
 fact: Inside it | Jobs, citizens and NPCs, candidates and elections, the one who leads the city
 fact: Runs on | Its own server, written on Minestom
