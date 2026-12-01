@@ -8,7 +8,7 @@
 <link rel="icon" href="__ICON__">
 <script>
 try {
-  const theme = localStorage.getItem('zypec-theme') || localStorage.getItem('pp-theme');
+  const theme = localStorage.getItem('zypec-theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
 } catch (unavailable) {}
 </script>
@@ -26,7 +26,7 @@ __HEAD__
     <input id="q" type="search" placeholder="__SEARCH__" autocomplete="off" aria-label="Search">
     <kbd>/</kbd>
   </div>
-  <button id="themed" type="button" aria-live="polite"><span id="themeicon" aria-hidden="true"></span><span id="themetext"></span></button>
+  <button id="theme" type="button" aria-live="polite"><span class="icon" aria-hidden="true"></span><span class="text"></span></button>
 </header>
 <script src="__KIT__island.js"></script>
 
@@ -38,6 +38,7 @@ __HEAD__
 <div id="sheet" class="sheet" hidden></div>
 
 <script id="data" type="application/json">__DATA__</script>
+<script src="__KIT__theme.js"></script>
 <script src="__KIT__wiki.js"></script>
 __SCRIPTS__
 </body>

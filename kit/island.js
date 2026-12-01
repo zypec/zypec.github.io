@@ -26,7 +26,7 @@ const Island = (() => {
    * switch is the same part on every page whatever it says: its words are written by a script at the
    * end of the page, so read before that it looked new, waited unseen and then appeared at once.
    */
-  const said = part => part.matches('#theme, #themed') ? '#theme' : part.textContent.trim().replace(/\s+/g, ' ');
+  const said = part => part.matches('#theme') ? '#theme' : part.textContent.trim().replace(/\s+/g, ' ');
 
   /**
    * The parts of the island, its links taken one by one rather than as the row holding them. The mark
@@ -366,7 +366,7 @@ const Island = (() => {
     function box(part) {
       const island = bar(), at = part.getBoundingClientRect(), frame = island.getBoundingClientRect();
       if (!at.width) return null;
-      const sized = [...island.querySelectorAll('nav a, .links a, #theme, #themed')].find(one => one.getBoundingClientRect().height);
+      const sized = [...island.querySelectorAll('nav a, .links a, #theme')].find(one => one.getBoundingClientRect().height);
       const height = Math.max(at.height, sized ? sized.getBoundingClientRect().height : 40);
       const gap = parseFloat(getComputedStyle(island).columnGap) || 24;
       const pad = part.matches('nav a, .links a') ? 0 : Math.min(12, gap / 2);

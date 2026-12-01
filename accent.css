@@ -1,0 +1,3 @@
+/* The portfolio's purple over the kit, on every page of this site: the portfolio, the archive and the visits. */
+:root{--accent:light-dark(#5b3a9e,#b9a2f0);--accent-ink:light-dark(#4c2f86,#c9b6f5);
+  --accent-soft:light-dark(#5b3a9e12,#b9a2f017);--accent-line:light-dark(#5b3a9e40,#b9a2f045)}

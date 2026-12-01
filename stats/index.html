@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235b3a9e'/%3E%3Cpath fill='%23fff' d='M30.88 73 30.37 71.94 52.7 32.1 56.61 27.21 41.82 28.14 38.27 39.11 32.96 38.31 33.57 25.45H68.93L69.57 26.41L47.3 66.12L43.52 71.21L59.17 69.7L64.03 57.64L69.57 58.66L67.9 73Z'/%3E%3C/svg%3E">
 <script>
 try {
-  const theme = localStorage.getItem('zypec-theme') || localStorage.getItem('pp-theme');
+  const theme = localStorage.getItem('zypec-theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
 } catch (unavailable) {}
 </script>
@@ -16,13 +16,10 @@ try {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz,wght@18..144,600;18..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../kit/front.css">
+<link rel="stylesheet" href="../accent.css">
 <style>
-/* The portfolio's own purple, as on its front page. */
-:root{--accent:#5b3a9e; --accent-ink:#4c2f86; --accent-soft:#5b3a9e12; --accent-line:#5b3a9e40;
-  --track:color-mix(in srgb,var(--accent) 14%,var(--panel)); --other:#bdb7c6}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --accent:#b9a2f0; --accent-ink:#c9b6f5; --accent-soft:#b9a2f017; --accent-line:#b9a2f045; --other:#4d4559}}
-:root[data-theme=dark]{--accent:#b9a2f0; --accent-ink:#c9b6f5; --accent-soft:#b9a2f017; --accent-line:#b9a2f045; --other:#4d4559}
+/* The bars of the charts, in the portfolio's purple (accent.css) and a grey for the rest. */
+:root{--track:color-mix(in srgb,var(--accent) 14%,var(--panel)); --other:light-dark(#bdb7c6,#4d4559)}
 
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
 .head .lede{margin:0}
@@ -168,7 +165,7 @@ function gate(error) {
     h('label', {for: 'key'}, 'Key'),
     input,
     error ? h('p', {class: 'error', role: 'alert'}, error) : null,
-    h('button', {class: 'button', type: 'submit'}, 'Open')));
+    h('button', {class: 'btn primary', type: 'submit'}, 'Open')));
   input.focus();
 }
 

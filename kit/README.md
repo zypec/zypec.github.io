@@ -1,29 +1,43 @@
 # kit
 
-The shared theme and wiki shell for my project sites. Each project's build copies `kit/` into its own
-site, so the sites don't depend on each other at runtime.
+The shared theme and wiki shell for my project sites. Each project's build copies every `.css` and `.js`
+in `kit/` into its own site, so the sites don't depend on each other at runtime and a new kit file needs no
+change in the projects.
 
 | File | Purpose |
 |---|---|
 | `template.html` | The wiki page. The generator fills in `__TITLE__`, `__DESCRIPTION__`, `__ICON__`, `__KIT__` (path to the kit), `__HEAD__`, `__BRAND__`, `__VERSION__`, `__SEARCH__`, `__SCRIPTS__` and `__DATA__`. |
 | `wiki.js` | The wiki shell: table of contents, search, routing, guides, previous/next links, front page, theme. The comment at the top documents the data it reads and the extension API. |
+| `base.css` | What every page shares, imported by `wiki.css` and `front.css`: the palette, the top bar, the theme switch and the buttons. |
 | `wiki.css` | Styles for the wiki shell. |
-| `front.css`, `theme.js` | Styles and theme switch for front pages, statistics pages and the portfolio. |
-| `content.js` | Renders a page from Markdown: `<main data-content="content.md">`, with `::: kind` blocks that the page defines. The format is documented at the top of the file. |
+| `front.css` | Styles for front pages, statistics pages and the portfolio. |
+| `theme.js` | The theme switch (`#theme`) on every page; the wiki loads it before `wiki.js`. `Theme.showing()` says which theme is on screen. |
+| `content.js` | Renders a page from Markdown: `<main data-content="content.md">`, with `::: kind` blocks that the page defines. The format is documented at the top of the file. It also gives the pieces every front page draws with: `Content.button`, `Content.soon`, `Content.media`, `Content.away`. |
 | `island.js` | The top bar. It animates between pages, shrinks when the page is scrolled and marks the page or section being read. Load it right after `</header>` on every page. It also counts the visit, through Cloudflare Web Analytics, on the live host only. |
 | `lightbox.js` | Opens gallery images over the page with previous/next/close buttons, arrow keys and Escape: `Lightbox.wire('.gallery a')`. An element marked `data-live` (its value is the label a screen reader reads) opens as a scaled copy of itself, so an animated demo keeps moving. Styles are in `front.css`. |
 
 ## Colors
 
-A site sets its own accent by redefining these after `wiki.css` or `front.css`:
+Every color is written once for both themes with `light-dark()`, and `color-scheme` on `<html>` picks the
+theme: the system's, unless the pre-paint script stamped `data-theme`. A site sets its own accent by
+redefining these after `wiki.css` or `front.css`:
 
 ```css
-:root{--accent:#5458c8;--accent-ink:#4447b3;--accent-soft:#5458c812;--accent-line:#5458c840}
+:root{--accent:light-dark(#5458c8,#8f93ff);--accent-ink:light-dark(#4447b3,#a9acff);
+  --accent-soft:light-dark(#5458c812,#8f93ff17);--accent-line:light-dark(#5458c840,#8f93ff45)}
 ```
 
-Redefine the same four under `@media (prefers-color-scheme:dark)` and `:root[data-theme=dark]`. Text on a
-filled accent (a primary button) uses `--on-accent`: white in light mode, near black in dark mode. If that
-doesn't work with your accent, redefine `--on-accent` too.
+The older form, the four in light and again under `@media (prefers-color-scheme:dark)` and
+`:root[data-theme=dark]`, still works. A token a script reads with `getPropertyValue` reads back as the
+`light-dark()` it was written as; read it through an element's computed `color` instead (Particles+'s
+`themed()` does). Text on a filled accent (a primary button) uses `--on-accent`: white in light mode, near
+black in dark mode. If that doesn't work with your accent, redefine `--on-accent` too.
+
+## Buttons
+
+One `.btn.primary` on a page, the action a first visit should take; every other `.btn` is an underlined
+link, and `.btn.soon` (`Content.soon`) is what is not out yet, underlined with dots at the same depth and
+weight so a row's lines stay level. Write them with `Content.button(['Words', 'href', 'primary'])`.
 
 ## The top bar
 

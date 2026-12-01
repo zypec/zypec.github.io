@@ -2,12 +2,8 @@
    kit's colors: projects that are finished, set down as entries in a catalog. Each entry is a record:
    its name, the years it ran, why it is archived, the facts, and where to find it now. */
 :root{--font-serif:Merriweather,Georgia,"Times New Roman",serif;--font-label:"Helvetica Neue",Helvetica,Arial,sans-serif;
-  --accent:#5b3a9e;--accent-ink:#4c2f86;--accent-soft:#5b3a9e12;--accent-line:#5b3a9e40;
-  /* Particles+'s amber, for the one place it is named. */
-  --pp:#c06a2b;--pp-soft:#e08a3c14;--pp-line:#e08a3c55}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --accent:#b9a2f0;--accent-ink:#c9b6f5;--accent-soft:#b9a2f017;--accent-line:#b9a2f045;--pp:#f0a866;--pp-soft:#e08a3c1a;--pp-line:#e08a3c66}}
-:root[data-theme=dark]{--accent:#b9a2f0;--accent-ink:#c9b6f5;--accent-soft:#b9a2f017;--accent-line:#b9a2f045;--pp:#f0a866;--pp-soft:#e08a3c1a;--pp-line:#e08a3c66}
+  /* Particles+'s amber, for the one place it is named. The purple is the portfolio's (accent.css). */
+  --pp:light-dark(#c06a2b,#f0a866);--pp-soft:light-dark(#e08a3c14,#e08a3c1a);--pp-line:light-dark(#e08a3c55,#e08a3c66)}
 
 main.archive{max-width:760px;padding-top:96px;padding-bottom:64px}
 .archive h1{font:700 clamp(38px,6vw,54px)/1.08 var(--font-serif);letter-spacing:-.015em;margin:0;text-wrap:balance}
@@ -49,9 +45,7 @@ main.archive{max-width:760px;padding-top:96px;padding-bottom:64px}
 .promo h2{font:700 26px/1.2 var(--font-serif);margin:0;text-wrap:balance}
 .promo p{margin:0}
 .promo ul{margin:0;padding-left:20px;color:var(--ink-2);line-height:1.6}
-.promo .btn.primary{background:var(--pp);border-color:var(--pp);color:#fff}
-:root[data-theme=dark] .promo .btn.primary{color:#1a0e05}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .promo .btn.primary{color:#1a0e05}}
+.promo .btn.primary{background:var(--pp);border-color:var(--pp);color:light-dark(#fff,#1a0e05)}
 
 @media (max-width:640px){
   main.archive{padding-top:80px}

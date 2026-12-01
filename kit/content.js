@@ -27,6 +27,13 @@
  *
  * (a kind is also handed Content itself and every block in the file, so a summary can be drawn from the rest)
  *
+ * The pieces every front page draws its kinds with are here too, so each is written once:
+ *
+ *   Content.button(['Read the docs', 'wiki/', 'primary'])   the page's one button, or an underlined link
+ *   Content.soon('Coming soon')                          what is not out yet, beside them
+ *   Content.media(src, alt, {poster, loading})           a picture, or a film that plays like one
+ *   Content.away(href)                                   the attributes a link off the site opens with
+ *
  * and after drawing, a 'contentready' event goes out on document, for whatever wants the drawn page.
  */
 (() => {
@@ -39,6 +46,9 @@
   const slug = text => text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+  /** A link off the site opens in a tab of its own, so the page it left stays where the reader was. */
+  const away = href => /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '';
+
   /** One line's worth of Markdown: escaped first, so only the marks below ever become tags. */
   function inline(text) {
     const codes = [];
@@ -48,10 +58,7 @@
         notes++;
         return `<sup class="noteref">${notes}</sup><small class="sidenote" data-n="${notes}">${said}</small>`;
       })
-      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, words, href) => {
-        const away = /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '';
-        return `<a href="${href}"${away}>${words}</a>`;
-      })
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, words, href) => `<a href="${href}"${away(href)}>${words}</a>`)
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/\*([^*]+)\*/g, '<em>$1</em>');
     return out.replace(/\u0000(\d+)\u0000/g, (whole, i) => `<code>${codes[i]}</code>`);
@@ -79,6 +86,20 @@
     }
     return out.join('\n');
   }
+
+  /**
+   * A link from a block's field, "Words | address" or "Words | address | primary": one thing on a page is
+   * a button, the one a first visit should take, and the rest are underlined links (base.css).
+   */
+  const button = ([words, href, primary]) =>
+    `<a class="btn${primary ? ' primary' : ''}" href="${escape(href)}"${away(href)}>${inline(words)}</a>`;
+  /** What is not out yet, set beside the buttons as words underlined with dots, since it leads nowhere. */
+  const soon = words => words ? `<span class="btn soon">${inline(words)}</span>` : '';
+  /** A picture, or a film that plays like one: on its own, silent, round and round. */
+  const media = (src, alt = '', {poster = '', loading = 'lazy'} = {}) => /\.(mp4|webm|mov)$/i.test(src)
+    ? `<video src="${escape(src)}"${poster ? ` poster="${escape(poster)}"` : ''} autoplay muted loop playsinline`
+      + `${alt ? ` aria-label="${escape(alt)}"` : ''}></video>`
+    : `<img src="${escape(src)}" alt="${escape(alt)}" loading="${loading}">`;
 
   /** A block as its kind sees it: its fields, read one or all or split at |, and its body drawn. */
   function block(kind, head, body) {
@@ -173,7 +194,7 @@
 
   const Content = {
     kind: (name, draws, wrap) => { kinds[name] = draws; if (wrap) groups[name] = wrap; },
-    inline, markdown, escape, slug, items: parse, render,
+    inline, markdown, escape, slug, items: parse, render, away, button, soon, media,
   };
   window.Content = Content;
   // The page's own script, after this one, teaches its kinds before the page is done loading.

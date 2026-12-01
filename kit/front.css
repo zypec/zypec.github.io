@@ -1,97 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Merriweather:opsz,wght@18..144,400..800&display=swap");
-/* The pages around a wiki: a project's front page, its statistics, the portfolio itself. The wiki's
-   own palette and type, so moving from one to the other is moving between rooms of one house. A site
-   recolors it the same way it recolors the wiki, by redefining the --accent* tokens. */
-:root{
-  --bg:#f7f5fa; --side:#f1edf6; --panel:#ffffff; --sunk:#efeaf5; --hover:#ebe5f2;
-  --ink:#1d1626; --ink-2:#4a405a; --muted:#776c88; --line:#e6e0ee; --line-2:#d9d1e4;
-  --accent:#b0602a; --accent-ink:#9a5222; --accent-soft:#b0602a12; --accent-line:#b0602a40; --on-accent:#fff;
-  --req:#b3352f; --gap:#8a5a12;
-  --code:#2a2622; --code-bg:#f4f0f8; --code-a:#2d6f6a;
-  --stage:#120c1a; --stage-2:#1d1527;
-  --shadow:none;
-  --body:"Helvetica Neue",Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  /* The headings a page is read under, in the portfolio's serif, so every site reads as one house.
-     The small titles of cards, tiles and buttons stay in the body face: a serif that small reads as a
-     quote rather than a title. */
-  --display:Merriweather,Georgia,"Times New Roman",serif;
-  --r:10px; --r-sm:7px;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){
-    --bg:#0b0711; --side:#100a17; --panel:#160f1f; --sunk:#130d1b; --hover:#1f162b;
-    --ink:#ece6f6; --ink-2:#c9bfd8; --muted:#8f84a1; --line:#241a32; --line-2:#33274a;
-    --accent:#e39a5f; --accent-ink:#eaa772; --accent-soft:#e39a5f17; --accent-line:#e39a5f45; --on-accent:#140d06;
-    --req:#ec8a83; --gap:#ddb06a;
-    --code:#e6e0d9; --code-bg:#100a17; --code-a:#7cc3b8;
-    --stage:#07050b; --stage-2:#140e1d;
-    --shadow:none;
-  }
-}
-:root[data-theme=dark]{
-  --bg:#0b0711; --side:#100a17; --panel:#160f1f; --sunk:#130d1b; --hover:#1f162b;
-  --ink:#ece6f6; --ink-2:#c9bfd8; --muted:#8f84a1; --line:#241a32; --line-2:#33274a;
-  --accent:#e39a5f; --accent-ink:#eaa772; --accent-soft:#e39a5f17; --accent-line:#e39a5f45; --on-accent:#140d06;
-  --req:#ec8a83; --gap:#ddb06a;
-  --code:#e6e0d9; --code-bg:#100a17; --code-a:#7cc3b8;
-  --stage:#07050b; --stage-2:#140e1d;
-  --shadow:none;
-}
-*{box-sizing:border-box}
+@import url("base.css");
+/* The pages around a wiki: a project's front page, its statistics, the portfolio itself. The palette, the
+   island and the theme switch are the wiki's own (base.css), so moving from one to the other is moving
+   between rooms of one house. A site recolors it the same way it recolors the wiki, by redefining the
+   --accent* tokens. */
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;
   -webkit-font-smoothing:antialiased}
 a{color:var(--accent-ink);text-decoration:none}
 a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-[hidden]{display:none!important}
 
-/* The bar is an island of liquid glass floating over the page, the same as the wiki's (see wiki.css,
-   which says why), so the two morph into each other between pages. */
-:root{--glass:color-mix(in srgb,var(--panel) 50%,transparent);--glass-filter:blur(12px) saturate(1.6) brightness(1.06);--glass-rim:#ffffffb3;--glass-glow:#ffffff8c;
-  --glass-shadow:0 18px 40px -18px #2a124a59,0 3px 10px -2px #2a124a1f;--spring:cubic-bezier(.2,.9,.2,1.12)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:color-mix(in srgb,#2a2038 30%,transparent);--glass-filter:blur(12px) saturate(1.5) brightness(.72);
-  --glass-rim:#ffffff5c;--glass-glow:#ffffff1f;--glass-shadow:0 18px 44px -16px #000000b3,0 3px 10px -2px #00000066}}
-:root[data-theme=dark]{--glass:color-mix(in srgb,#2a2038 30%,transparent);--glass-filter:blur(12px) saturate(1.5) brightness(.72);--glass-rim:#ffffff5c;--glass-glow:#ffffff1f;
-  --glass-shadow:0 18px 44px -16px #000000b3,0 3px 10px -2px #00000066}
-header{position:sticky;top:12px;z-index:10;height:56px;width:fit-content;max-width:calc(100% - 32px);margin:12px auto 0;
-  display:flex;gap:18px;align-items:center;padding:0 9px 0 22px;border-radius:999px;isolation:isolate;
-  background:var(--glass);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
-  box-shadow:inset 0 1px 0 var(--glass-rim),inset 0 0 0 1px color-mix(in srgb,var(--glass-rim) 28%,transparent),
-    inset 0 -1px 0 color-mix(in srgb,var(--glass-rim) 40%,transparent),
-    inset 0 0 14px color-mix(in srgb,var(--glass-glow) 45%,transparent),var(--glass-shadow);
-  transition:height .5s var(--spring),padding .5s var(--spring),top .5s var(--spring),
-    box-shadow .3s,background-color .3s}
-header::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--glass-glow) 60%,transparent),transparent 45%,
-    transparent 72%,color-mix(in srgb,var(--glass-glow) 22%,transparent))}
-html.scrolled header{top:8px;height:50px}
-/* While it changes size the island holds its contents at their own width and lets the capsule
-   reveal them, the way the phone's island opens over what it shows. */
-/* While the theme turns, the page is a picture the new theme is uncovered over, and a glass that
-   blurs what is behind it cannot be pictured: the island stands on its own color until it is done. */
-/* Over a bright picture the clear glass would leave light words on a light ground; dimmed behind and
-   given a soft halo of the page's own color, the words hold wherever the island floats. */
-header a,header h1,header .now,header .ver{text-shadow:0 0 10px color-mix(in srgb,var(--bg) 80%,transparent),
-  0 1px 2px color-mix(in srgb,var(--bg) 60%,transparent)}
-html.theming header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel)}
-/* While the island morphs, what it holds is laid out at the size it ends at and centered in it, so it
-   is uncovered from the middle outwards on both sides as the island grows: laid from the left, the
-   theme button at the right end stayed cut off until the very end and then appeared at once. */
-header.morphing{overflow:hidden;justify-content:center}
-header.morphing>*{flex-shrink:0}
-/* An end of the island rides its edge in its own look; what it would pass over is kept unseen by
-   island.js until the end has gone by. The links do not clip it while it rides: the theme button is one
-   of them, and riding the edge of an island shrinking round them took it outside their row, where it
-   was cut off. */
-header .riding{z-index:2}
-header.morphing nav{overflow:visible}
-/* The page being read, marked by a soft capsule behind its part of the island (island.js): darker than
-   the glass, as round as the links, sliding from part to part as the reader moves on. */
-header .islandmark{position:absolute;left:0;top:50%;z-index:-1;border-radius:999px;pointer-events:none;opacity:0;
-  background:color-mix(in srgb,var(--ink) 9%,transparent);
-  transition:transform .5s var(--spring),width .5s var(--spring),height .3s,margin-top .3s,opacity .25s}
+/* The island on a front page: the site's name, then its links in a <nav> that ends on the theme switch. */
+header{gap:18px}
 header .home{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);letter-spacing:-.01em}
 header .home:hover{text-decoration:none}
 header .home svg{width:16px;height:16px}
@@ -103,58 +21,20 @@ header nav::-webkit-scrollbar{display:none}
 header>:not(nav),header nav>*{flex-shrink:0}
 header nav #theme{position:sticky;right:0;z-index:1}
 header nav.overflows #theme{background:var(--panel);box-shadow:-12px 0 12px -2px color-mix(in srgb,var(--panel) 85%,transparent)}
-header nav a{color:var(--ink-2);padding:8px 12px;border-radius:999px;font-size:14.5px;line-height:24px}
-/* The page the reader is on is not drawn apart: the wiki's feedback and bug pages are pages of the docs,
-   and a bar that marked Docs there said the wrong thing. */
-header nav a:hover{background:var(--hover);color:var(--ink);text-decoration:none}
-/* The same size as the wiki's theme button and as far from the last link, so walking from a front page to
-   its wiki never moves a button in the bar. */
-#theme{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--panel) 70%,transparent);
-  color:var(--ink-2);border-radius:999px;height:38px;min-width:38px;padding:0 14px;margin-left:16px;font:inherit;font-size:13.5px;
-  cursor:pointer;transition:border-color .15s,color .15s}
-#theme:hover{border-color:var(--muted);color:var(--ink)}
-/* A sun for light, a moon for dark and a half-filled disc for following the system, drawn by the
-   stylesheet from the page's own theme, so the right one shows before the script runs. */
-:root{--icon-auto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M5.3 5.3l1.55 1.55M5.3 18.7l1.55-1.55'/%3E%3C/g%3E%3Cpath fill='black' d='M12 7.8a4.2 4.2 0 0 1 0 8.4z'/%3E%3C/svg%3E");--icon-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55'/%3E%3C/g%3E%3C/svg%3E");--icon-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2z'/%3E%3C/svg%3E")}
-#theme .icon{width:15px;height:15px;flex:none;display:inline-block;background:currentColor;-webkit-mask:var(--icon-auto) center/contain no-repeat;mask:var(--icon-auto) center/contain no-repeat}
-:root[data-theme=light] #theme .icon:empty{-webkit-mask-image:var(--icon-light);mask-image:var(--icon-light)}
-:root[data-theme=dark] #theme .icon:empty{-webkit-mask-image:var(--icon-dark);mask-image:var(--icon-dark)}
-#theme .icon:not(:empty){background:none;-webkit-mask:none;mask:none}
-/* The theme as a sun, a moon, or a sun half in night for following the system, the glyph the scripts
-   put in the button: each turns into the next. Before the script runs, the mask above draws the same. */
-.themeglyph{width:15px;height:15px;display:block;overflow:visible}
-.themeglyph g,.themeglyph path{transform-box:view-box;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.33,.8,.3,1),opacity .35s ease}
-.themeglyph .tg-rays{opacity:0;transform:scale(.55) rotate(-25deg)}
-.themeglyph .tg-moon{opacity:0;transform:scale(.3) rotate(-60deg)}
-:root[data-theme=light] .themeglyph .tg-rays{opacity:1;transform:none}
-:root[data-theme=light] .themeglyph .tg-half{opacity:0;transform:scaleX(0)}
-:root[data-theme=dark] .themeglyph .tg-sun{opacity:0;transform:scale(.3) rotate(90deg)}
-:root[data-theme=dark] .themeglyph .tg-moon{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.themeglyph g,.themeglyph path{transition:none}}
-/* The button says the theme before theme.js, loaded at the end of the page, writes it: empty, it was
-   narrower for the first frames and the island widened once the words came in. */
-#theme .text:empty::after{content:"Auto"}
-:root[data-theme=light] #theme .text:empty::after{content:"Light"}
-:root[data-theme=dark] #theme .text:empty::after{content:"Dark"}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* Set apart from the links: it is a switch, not another place to go. */
+#theme{margin-left:16px}
+/* An end of the island rides its edge while it morphs (base.css). The links do not clip it while it rides:
+   the theme button is one of them, and riding the edge of an island shrinking round them took it outside
+   their row, where it was cut off. */
+header.morphing nav{overflow:visible}
 main{max-width:1120px;margin:0 auto;padding:0 28px 80px}
 footer{max-width:1120px;margin:0 auto;padding:28px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;
   display:flex;gap:14px;flex-wrap:wrap}
 footer a{color:var(--ink-2)}
 footer .legal{flex-basis:100%;font-size:12px;color:var(--muted)}
 
-.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font-weight:600;
-  font-size:15px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink)}
-.btn:hover{text-decoration:none;border-color:var(--accent-line)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn.primary:hover{background:var(--accent-ink)}
-.btn.soon{cursor:default;color:var(--muted);background:var(--sunk);border-style:dashed}
-/* One thing on a page is a button, the one a first visit should take; everything beside it is a link
-   with an underline, so the page leads somewhere rather than offering a row of equal capsules. */
-.btn{border-radius:8px}
-.btn:not(.primary){background:none;border-color:transparent;padding:0 10px;text-decoration:underline;
-  text-decoration-color:var(--line-2);text-underline-offset:5px}
-.btn:not(.primary):hover{border-color:transparent;text-decoration-color:var(--accent)}
+.btn{height:44px;padding:0 10px;font-size:15px}
+.btn.primary{padding:0 20px}
 
 /* A picture opened over the page by lightbox.js. */
 dialog.lightbox{border:0;padding:0;background:transparent;max-width:min(96vw,1600px);max-height:94vh;overflow:visible;color:#eee}

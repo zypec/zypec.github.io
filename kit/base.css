@@ -1,0 +1,136 @@
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:opsz,wght@18..144,400..800&display=swap");
+/*
+ * What every page of every zypec site shares, the wiki and the pages around it alike: the palette, the
+ * island along the top and its theme switch. front.css and wiki.css each import it and add their own,
+ * so the two kinds of page are rooms of one house and a change to the house is made once.
+ *
+ * Each color is written once for both themes with light-dark(), and the theme is chosen by color-scheme:
+ * the system's own unless a page's pre-paint script stamped data-theme on <html>. A site recolors the kit
+ * by redefining the --accent* tokens after it, in one line with light-dark() or in the three blocks of the
+ * older contract (light, the dark media query, [data-theme=dark]); both still work. A token a script reads
+ * with getPropertyValue is best given plain hex, since it reads back as the light-dark() it was written as.
+ */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f7f5fa,#0b0711); --side:light-dark(#f1edf6,#100a17); --panel:light-dark(#ffffff,#160f1f);
+  --sunk:light-dark(#efeaf5,#130d1b); --hover:light-dark(#ebe5f2,#1f162b);
+  --ink:light-dark(#1d1626,#ece6f6); --ink-2:light-dark(#4a405a,#c9bfd8); --muted:light-dark(#776c88,#8f84a1);
+  --line:light-dark(#e6e0ee,#241a32); --line-2:light-dark(#d9d1e4,#33274a);
+  --accent:light-dark(#b0602a,#e39a5f); --accent-ink:light-dark(#9a5222,#eaa772);
+  --accent-soft:light-dark(#b0602a12,#e39a5f17); --accent-line:light-dark(#b0602a40,#e39a5f45);
+  --on-accent:light-dark(#fff,#140d06);
+  --req:light-dark(#b3352f,#ec8a83); --gap:light-dark(#8a5a12,#ddb06a);
+  --code:light-dark(#2a2622,#e6e0d9); --code-bg:light-dark(#f4f0f8,#100a17); --code-a:light-dark(#2d6f6a,#7cc3b8);
+  --code-fn:light-dark(#6a4ab0,#b8a1f0);
+  --stage:light-dark(#120c1a,#07050b); --stage-2:light-dark(#1d1527,#140e1d);
+  --shadow:none;
+  --body:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  /* The headings a page is read under, in the portfolio's serif, so every site reads as one house.
+     The small titles of cards, tiles and buttons stay in the body face: a serif that small reads as a
+     quote rather than a title. */
+  --display:Merriweather,Georgia,"Times New Roman",serif;
+  --r:10px; --r-sm:7px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+
+/* ── The island ──
+   The bar is an island of liquid glass floating over the page rather than a strip across it: a capsule as
+   wide as what it holds, the page showing through it blurred and brightened, lit along its top edge. Moving
+   to another page it grows or shrinks from the size it had into the new page's (island.js), and scrolled
+   down it draws in a little. With reduced motion every one of those is a cut. */
+:root{--glass:light-dark(color-mix(in srgb,var(--panel) 50%,transparent),color-mix(in srgb,#2a2038 30%,transparent));
+  --glass-filter:blur(12px) saturate(1.6) brightness(1.06);
+  --glass-rim:light-dark(#ffffffb3,#ffffff5c);--glass-glow:light-dark(#ffffff8c,#ffffff1f);
+  --glass-shadow:0 18px 42px -17px light-dark(#2a124a59,#000000b3),0 3px 10px -2px light-dark(#2a124a1f,#00000066);
+  --spring:cubic-bezier(.2,.9,.2,1.12)}
+/* A filter is not a color, so light-dark() cannot hold it: the dark glass is dimmed rather than brightened. */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass-filter:blur(12px) saturate(1.5) brightness(.72)}}
+:root[data-theme=dark]{--glass-filter:blur(12px) saturate(1.5) brightness(.72)}
+header{position:sticky;top:12px;z-index:10;height:56px;width:fit-content;max-width:calc(100% - 32px);margin:12px auto 0;
+  display:flex;align-items:center;padding:0 9px 0 22px;border-radius:999px;isolation:isolate;
+  background:var(--glass);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
+  box-shadow:inset 0 1px 0 var(--glass-rim),inset 0 0 0 1px color-mix(in srgb,var(--glass-rim) 28%,transparent),
+    inset 0 -1px 0 color-mix(in srgb,var(--glass-rim) 40%,transparent),
+    inset 0 0 14px color-mix(in srgb,var(--glass-glow) 45%,transparent),var(--glass-shadow);
+  transition:height .5s var(--spring),padding .5s var(--spring),top .5s var(--spring),
+    box-shadow .3s,background-color .3s}
+header::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--glass-glow) 60%,transparent),transparent 45%,
+    transparent 72%,color-mix(in srgb,var(--glass-glow) 22%,transparent))}
+html.scrolled header{top:8px;height:50px}
+/* Over a bright picture the clear glass would leave light words on a light ground; given a soft halo of
+   the page's own color, the words hold wherever the island floats. */
+header a,header h1,header .now,header .ver{text-shadow:0 0 10px color-mix(in srgb,var(--bg) 80%,transparent),
+  0 1px 2px color-mix(in srgb,var(--bg) 60%,transparent)}
+/* While the theme turns, the page is a picture the new theme is uncovered over, and a glass that blurs
+   what is behind it cannot be pictured: the island stands on its own color until it is done. */
+html.theming header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel)}
+/* While the island morphs, what it holds is laid out at the size it ends at and centered in it, so it is
+   uncovered from the middle outwards on both sides as the island grows: laid from the left, the theme
+   button at the right end stayed cut off until the very end and then appeared at once. */
+header.morphing{overflow:hidden;justify-content:center}
+header.morphing>*{flex-shrink:0}
+/* An end of the island rides its edge in its own look; what it would pass over is kept unseen by
+   island.js until the end has gone by. */
+header .riding{z-index:2}
+/* The page being read, marked by a soft capsule behind its part of the island (island.js): darker than
+   the glass, as round as the links, sliding from part to part as the reader moves on. */
+header .islandmark{position:absolute;left:0;top:50%;z-index:-1;border-radius:999px;pointer-events:none;opacity:0;
+  background:color-mix(in srgb,var(--ink) 9%,transparent);
+  transition:transform .5s var(--spring),width .5s var(--spring),height .3s,margin-top .3s,opacity .25s}
+/* The site's links, the same on a front page (its <nav>) and in the wiki (the .links it draws). */
+header nav a,header .links a{border:0;color:var(--ink-2);padding:8px 12px;border-radius:999px;font-size:14.5px;line-height:24px;
+  white-space:nowrap}
+header nav a:hover,header .links a:hover{background:var(--hover);color:var(--ink);text-decoration:none}
+
+/* ── The theme switch (theme.js) ──
+   The same size wherever it is, so walking from a front page to its wiki never moves a button in the bar. */
+#theme,#navtoggle{display:inline-flex;align-items:center;gap:8px;height:38px;min-width:38px;padding:0 14px;
+  border:1px solid var(--line-2);border-radius:999px;background:color-mix(in srgb,var(--panel) 70%,transparent);
+  color:var(--ink-2);font:inherit;font-size:13.5px;cursor:pointer;transition:border-color .15s,color .15s}
+#theme:hover,#navtoggle:hover{border-color:var(--muted);color:var(--ink)}
+/* A sun for light, a moon for dark and a half-filled disc for following the system, drawn by the
+   stylesheet from the page's own theme, so the right one shows before the script runs. */
+:root{--icon-auto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M5.3 5.3l1.55 1.55M5.3 18.7l1.55-1.55'/%3E%3C/g%3E%3Cpath fill='black' d='M12 7.8a4.2 4.2 0 0 1 0 8.4z'/%3E%3C/svg%3E");--icon-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55'/%3E%3C/g%3E%3C/svg%3E");--icon-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2z'/%3E%3C/svg%3E")}
+#theme .icon{width:15px;height:15px;flex:none;display:inline-block;background:currentColor;-webkit-mask:var(--icon-auto) center/contain no-repeat;mask:var(--icon-auto) center/contain no-repeat}
+:root[data-theme=light] #theme .icon:empty{-webkit-mask-image:var(--icon-light);mask-image:var(--icon-light)}
+:root[data-theme=dark] #theme .icon:empty{-webkit-mask-image:var(--icon-dark);mask-image:var(--icon-dark)}
+#theme .icon:not(:empty){background:none;-webkit-mask:none;mask:none}
+/* The theme as a sun, a moon, or a sun half in night for following the system, the glyph theme.js puts in
+   the button: each turns into the next. Before the script runs, the mask above draws the same. */
+.themeglyph{width:15px;height:15px;display:block;overflow:visible}
+.themeglyph g,.themeglyph path{transform-box:view-box;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.33,.8,.3,1),opacity .35s ease}
+.themeglyph .tg-rays{opacity:0;transform:scale(.55) rotate(-25deg)}
+.themeglyph .tg-moon{opacity:0;transform:scale(.3) rotate(-60deg)}
+:root[data-theme=light] .themeglyph .tg-rays{opacity:1;transform:none}
+:root[data-theme=light] .themeglyph .tg-half{opacity:0;transform:scaleX(0)}
+:root[data-theme=dark] .themeglyph .tg-sun{opacity:0;transform:scale(.3) rotate(90deg)}
+:root[data-theme=dark] .themeglyph .tg-moon{opacity:1;transform:none}
+/* The button says the theme before theme.js writes it: empty, it was narrower for the first frames and the
+   island widened once the words came in. */
+#theme .text:empty::after{content:"Auto"}
+:root[data-theme=light] #theme .text:empty::after{content:"Light"}
+:root[data-theme=dark] #theme .text:empty::after{content:"Dark"}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* ── Buttons ──
+   One thing on a page is a button, the one a first visit should take; everything beside it is a link with
+   an underline, so the page leads somewhere rather than offering a row of equal capsules. Each sheet gives
+   them their size. */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:8px;
+  font-family:inherit;font-weight:600;color:var(--ink);background:none;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:2px;
+  text-underline-offset:5px}
+.btn:hover{border-color:transparent;text-decoration-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);text-decoration:none}
+.btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+/* What is not out yet sits beside the others as words underlined with dots, since it leads nowhere yet. Its
+   line is drawn as theirs is, the same weight at the same depth, so the row's underlines stay level. */
+.btn.soon{color:var(--muted);text-decoration-style:dotted;cursor:default}
+.btn.soon:hover{text-decoration-color:var(--line-2)}
