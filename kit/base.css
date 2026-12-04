@@ -1,8 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Merriweather:opsz,wght@18..144,400..800&display=swap");
 /*
  * What every page of every zypec site shares, the wiki and the pages around it alike: the palette, the
  * island along the top and its theme switch. front.css and wiki.css each import it and add their own,
  * so the two kinds of page are rooms of one house and a change to the house is made once.
+ *
+ * The headings' serif (--display) is asked for by each page in its own head, with the page's other faces
+ * in one request (see the README): imported from here it was found only once the page's sheet and then
+ * this one had arrived, three requests in a row before the first letter of a heading could be drawn.
  *
  * Each color is written once for both themes with light-dark(), and the theme is chosen by color-scheme:
  * the system's own unless a page's pre-paint script stamped data-theme on <html>. A site recolors the kit
@@ -37,34 +40,90 @@
 
 *{box-sizing:border-box}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* With reduced motion nothing travels, grows or turns, but what changes still changes softly: colors and
+   opacity cross over in a moment instead of cutting, since a cut from light to dark is a flash of its own.
+   Only those keep a transition; each page's moving parts are drawn where they end. */
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;
+  transition-property:opacity,color,background-color,border-color,text-decoration-color,fill!important;
+  transition-duration:.15s!important;transition-delay:0s!important}}
 [hidden]{display:none!important}
 
 /* ── The island ──
-   The bar is an island of liquid glass floating over the page rather than a strip across it: a capsule as
-   wide as what it holds, the page showing through it blurred and brightened, lit along its top edge. Moving
-   to another page it grows or shrinks from the size it had into the new page's (island.js), and scrolled
-   down it draws in a little. With reduced motion every one of those is a cut. */
+   The bar is an island floating over the page rather than a strip across it: a drop of water lying on the
+   screen, a capsule as wide as what it holds. Moving to another page it grows or shrinks from the size it
+   had into the new page's (island.js), and scrolled down it draws in a little. Pressed it swells, and its
+   capsule can be carried along it. With reduced motion every one of those is a cut.
+   The glass tokens (--glass and the rest) are the frosted material other pieces of the sites are drawn in
+   (the wiki's menu, Izomap's filters, Sudoku's arrows); the island alone is the drop (--drop). */
 :root{--glass:light-dark(color-mix(in srgb,var(--panel) 50%,transparent),color-mix(in srgb,#2a2038 30%,transparent));
   --glass-filter:blur(12px) saturate(1.6) brightness(1.06);
+  /* The drop is nearly clear: a breath of white, and only a light frost, so the page shows through it
+     almost as it is. Water lit from above is drawn by the light it bends (see the island below). */
+  --drop:light-dark(#ffffff26,#ffffff14);--drop-filter:blur(5px) saturate(1.5) brightness(1.08);
   --glass-rim:light-dark(#ffffffb3,#ffffff5c);--glass-glow:light-dark(#ffffff8c,#ffffff1f);
   --glass-shadow:0 18px 42px -17px light-dark(#2a124a59,#000000b3),0 3px 10px -2px light-dark(#2a124a1f,#00000066);
-  --spring:cubic-bezier(.2,.9,.2,1.12)}
-/* A filter is not a color, so light-dark() cannot hold it: the dark glass is dimmed rather than brightened. */
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass-filter:blur(12px) saturate(1.5) brightness(.72)}}
-:root[data-theme=dark]{--glass-filter:blur(12px) saturate(1.5) brightness(.72)}
+  /* Two curves for what moves by itself. --spring runs a little past where it is going and comes back, as
+     something thrown or set down does; it is for motion that carries a push. --settle arrives without
+     passing it, for everything that only changes state: the island drawing in as the page scrolls, the
+     mark sliding to the section being read. An overshoot nothing pushed reads as a wobble. */
+  --spring:cubic-bezier(.2,.9,.2,1.12);--settle:cubic-bezier(.2,.9,.3,1);
+  /* The island's own: a real spring sampled into a curve (response .45s, damping .78, the give of the
+     Dynamic Island), which runs a hair past its end and settles back as a liquid does, over .63s. A
+     cubic Bézier cannot draw that settling; where linear() is unknown the browser falls back to ease. */
+  --liquid:linear(0, 0.022, 0.078, 0.155, 0.245, 0.34, 0.434, 0.524, 0.608, 0.683, 0.749, 0.807, 0.855, 0.896, 0.929, 0.955, 0.975, 0.991, 1.002, 1.01, 1.015, 1.018, 1.02, 1.02, 1.019, 1.018, 1.016, 1.014, 1.013, 1.011, 1.009, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1)}
+/* A filter is not a color, so light-dark() cannot hold it: the dark glass is dimmed rather than brightened.
+   The dark drop is not: dimmed, it read as a dark pill laid on the page instead of water over it. */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass-filter:blur(12px) saturate(1.5) brightness(.72);
+  --drop-filter:blur(5px) saturate(1.4) brightness(1.04)}}
+:root[data-theme=dark]{--glass-filter:blur(12px) saturate(1.5) brightness(.72);--drop-filter:blur(5px) saturate(1.4) brightness(1.04)}
+/* Asked for less transparency, or for more contrast, the glass is made solid: the island and everything
+   drawn in its material stand on the panel's own color with nothing showing through, and the words on
+   them no longer depend on what passes underneath. More contrast also draws the island's rim as a line,
+   so its edge does not rest on a shadow. Written after the dark glass above, so it wins over it. */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :root,:root:not([data-theme=light]),:root[data-theme=dark]{--glass:var(--panel);--glass-filter:none;--drop:var(--panel);--drop-filter:none}}
+@media (prefers-contrast:more){header{outline:1px solid var(--line-2);outline-offset:-1px}}
 header{position:sticky;top:12px;z-index:10;height:56px;width:fit-content;max-width:calc(100% - 32px);margin:12px auto 0;
   display:flex;align-items:center;padding:0 9px 0 22px;border-radius:999px;isolation:isolate;
-  background:var(--glass);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
-  box-shadow:inset 0 1px 0 var(--glass-rim),inset 0 0 0 1px color-mix(in srgb,var(--glass-rim) 28%,transparent),
-    inset 0 -1px 0 color-mix(in srgb,var(--glass-rim) 40%,transparent),
-    inset 0 0 14px color-mix(in srgb,var(--glass-glow) 45%,transparent),var(--glass-shadow);
-  transition:height .5s var(--spring),padding .5s var(--spring),top .5s var(--spring),
+  background:var(--drop);backdrop-filter:var(--drop-filter);-webkit-backdrop-filter:var(--drop-filter);
+  /* A drop lit from above, from the inside out: its upper edge dark, where the water bends the light away
+     from the eye; the light it gathers pooled bright inside its lower edge, with a bright line along its
+     foot; a hairline round it; and the shadow it casts on the screen, tight and dark where it touches and
+     soft further out. */
+  box-shadow:inset 0 2px 3px -2px light-dark(#1d0f333d,#00000066),
+    inset 0 -12px 16px -12px light-dark(#ffffffeb,#ffffff21),inset 0 -1.5px 1px -.5px light-dark(#ffffff,#ffffff38),
+    inset 0 0 0 .5px light-dark(#1d0f331f,#ffffff1f),
+    0 2px 3px -1px light-dark(#1d0f3338,#00000099),0 12px 24px -14px light-dark(#1d0f3352,#000000bf);
+  transition:height .63s var(--liquid),padding .63s var(--liquid),top .63s var(--liquid),
     box-shadow .3s,background-color .3s}
+/* Its crown: the light above it laid across the top of the dome as a wide, soft reflection, brightest at
+   the middle of its top and fading toward its ends and down its sides, so the drop reads as rising from the
+   screen. Only in the light theme: on a dark page it read as a smear across the top rather than a dome,
+   and the drop's edge and foot carry it there. Two small sharp glints were tried and read as spots on it
+   rather than light. Pressed, it also
+   lights up from the point the finger is (--px, --py and --press, set by island.js), as Apple's glass does
+   under a touch. */
 header::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--glass-glow) 60%,transparent),transparent 45%,
-    transparent 72%,color-mix(in srgb,var(--glass-glow) 22%,transparent))}
+  background:radial-gradient(160px 90px at var(--px,50%) var(--py,50%),
+      color-mix(in srgb,var(--glass-glow) calc(var(--press,0) * 100%),transparent),transparent),
+    radial-gradient(56% 62% at 50% 0,light-dark(#ffffff8c,transparent),light-dark(#ffffff33,transparent) 55%,transparent),
+    linear-gradient(180deg,transparent 55%,light-dark(#ffffff26,#ffffff0a))}
+/* Its edge, one and a half pixels wide: dark across the top, where the surface curves away from the light
+   (on a dark page a faint light line instead, as a dark one is lost there), clearing down its sides, and
+   bright along its foot, where the light comes out of the water. Drawn by a
+   gradient through a mask that keeps only the border. */
+header::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.5px;
+  background:linear-gradient(180deg,light-dark(#1d0f3340,#ffffff3d),transparent 38%,transparent 60%,light-dark(#ffffffe6,#ffffff40));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html.scrolled header{top:8px;height:50px}
+/* Where the page runs up under the island it fades into the page's own color instead of meeting the
+   window's edge hard, strongest at the edge and gone by the island's foot, so the island reads as floating
+   over the page rather than cut into it. Only once the page is scrolled, since at the top nothing is under
+   it. A fade, not a frost: the island is the one piece of glass. Fixed, it never moves with the page. */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:84px;z-index:9;pointer-events:none;opacity:0;
+  background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 55%,transparent) 45%,transparent);transition:opacity .3s}
+html.scrolled body::before{opacity:1}
 /* Over a bright picture the clear glass would leave light words on a light ground; given a soft halo of
    the page's own color, the words hold wherever the island floats. */
 header a,header h1,header .now,header .ver{text-shadow:0 0 10px color-mix(in srgb,var(--bg) 80%,transparent),
@@ -81,21 +140,34 @@ header.morphing>*{flex-shrink:0}
    island.js until the end has gone by. */
 header .riding{z-index:2}
 /* The page being read, marked by a soft capsule behind its part of the island (island.js): darker than
-   the glass, as round as the links, sliding from part to part as the reader moves on. */
+   the glass, as round as the links. It moves as a drop does, on a spring the script runs: stretched long
+   and drawn thin while it travels from part to part, filling out as it slows, and swelling a little under
+   a finger that presses a link. Only its fading in and out is the stylesheet's. */
 header .islandmark{position:absolute;left:0;top:50%;z-index:-1;border-radius:999px;pointer-events:none;opacity:0;
-  background:color-mix(in srgb,var(--ink) 9%,transparent);
-  transition:transform .5s var(--spring),width .5s var(--spring),height .3s,margin-top .3s,opacity .25s}
+  background:color-mix(in srgb,var(--ink) 8%,transparent);transition:opacity .25s,background-color .2s;
+  /* Pressed into the drop: shaded under its upper edge and lit along its lower one, as the drop itself is. */
+  box-shadow:inset 0 1px 2px light-dark(#1d0f3326,#00000073),inset 0 -1px 0 light-dark(#ffffffb3,#ffffff26)}
+header .islandmark.lifted{background:color-mix(in srgb,var(--ink) 15%,transparent)}
 /* The site's links, the same on a front page (its <nav>) and in the wiki (the .links it draws). */
 header nav a,header .links a{border:0;color:var(--ink-2);padding:8px 12px;border-radius:999px;font-size:14.5px;line-height:24px;
-  white-space:nowrap}
-header nav a:hover,header .links a:hover{background:var(--hover);color:var(--ink);text-decoration:none}
+  white-space:nowrap;transition:background-color .2s,color .2s}
+/* Hovered, a link only darkens: the one capsule in the island is the page being read, and a second, paler
+   one under the pointer read as another capsule and made its travelling hard to follow. Pressed, the
+   capsule itself comes under the finger and can be carried (island.js), so a link needs no look of its
+   own; nor may the browser pick it up to drag, or hold it for a preview. */
+header nav a:hover,header .links a:hover{color:var(--ink);text-decoration:none}
+header nav a:active,header .links a:active{color:var(--ink)}
+header nav a,header .links a{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none}
 
 /* ── The theme switch (theme.js) ──
    The same size wherever it is, so walking from a front page to its wiki never moves a button in the bar. */
 #theme,#navtoggle{display:inline-flex;align-items:center;gap:8px;height:38px;min-width:38px;padding:0 14px;
-  border:1px solid var(--line-2);border-radius:999px;background:color-mix(in srgb,var(--panel) 70%,transparent);
-  color:var(--ink-2);font:inherit;font-size:13.5px;cursor:pointer;transition:border-color .15s,color .15s}
+  border:1px solid var(--line-2);border-radius:999px;background:color-mix(in srgb,var(--panel) 35%,transparent);
+  color:var(--ink-2);font:inherit;font-size:13.5px;cursor:pointer;transition:border-color .15s,color .15s,background-color .25s}
 #theme:hover,#navtoggle:hover{border-color:var(--muted);color:var(--ink)}
+/* Pressed, it darkens at once within its own edge, and the whole island swells and lights under the
+   finger (island.js): swollen on its own, it ran past the island's end. */
+#theme:active,#navtoggle:active{background:color-mix(in srgb,var(--panel) 82%,var(--ink));transition-duration:0s}
 /* A sun for light, a moon for dark and a half-filled disc for following the system, drawn by the
    stylesheet from the page's own theme, so the right one shows before the script runs. */
 :root{--icon-auto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M5.3 5.3l1.55 1.55M5.3 18.7l1.55-1.55'/%3E%3C/g%3E%3Cpath fill='black' d='M12 7.8a4.2 4.2 0 0 1 0 8.4z'/%3E%3C/svg%3E");--icon-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55'/%3E%3C/g%3E%3C/svg%3E");--icon-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2z'/%3E%3C/svg%3E")}
@@ -104,15 +176,17 @@ header nav a:hover,header .links a:hover{background:var(--hover);color:var(--ink
 :root[data-theme=dark] #theme .icon:empty{-webkit-mask-image:var(--icon-dark);mask-image:var(--icon-dark)}
 #theme .icon:not(:empty){background:none;-webkit-mask:none;mask:none}
 /* The theme as a sun, a moon, or a sun half in night for following the system, the glyph theme.js puts in
-   the button: each turns into the next. Before the script runs, the mask above draws the same. */
+   the button: the rays it gains or loses and the half it fills come and go in place, crossing over. They
+   used to spin and swell into each other, the sun-to-moon turn that every theme switch now does. Before
+   the script runs, the mask above draws the same. */
 .themeglyph{width:15px;height:15px;display:block;overflow:visible}
-.themeglyph g,.themeglyph path{transform-box:view-box;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.33,.8,.3,1),opacity .35s ease}
-.themeglyph .tg-rays{opacity:0;transform:scale(.55) rotate(-25deg)}
-.themeglyph .tg-moon{opacity:0;transform:scale(.3) rotate(-60deg)}
-:root[data-theme=light] .themeglyph .tg-rays{opacity:1;transform:none}
-:root[data-theme=light] .themeglyph .tg-half{opacity:0;transform:scaleX(0)}
-:root[data-theme=dark] .themeglyph .tg-sun{opacity:0;transform:scale(.3) rotate(90deg)}
-:root[data-theme=dark] .themeglyph .tg-moon{opacity:1;transform:none}
+.themeglyph g,.themeglyph path{transition:opacity .25s ease}
+.themeglyph .tg-rays{opacity:0}
+.themeglyph .tg-moon{opacity:0}
+:root[data-theme=light] .themeglyph .tg-rays{opacity:1}
+:root[data-theme=light] .themeglyph .tg-half{opacity:0}
+:root[data-theme=dark] .themeglyph .tg-sun{opacity:0}
+:root[data-theme=dark] .themeglyph .tg-moon{opacity:1}
 /* The button says the theme before theme.js writes it: empty, it was narrower for the first frames and the
    island widened once the words came in. */
 #theme .text:empty::after{content:"Auto"}
@@ -126,11 +200,15 @@ header nav a:hover,header .links a:hover{background:var(--hover);color:var(--ink
    them their size. */
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:8px;
   font-family:inherit;font-weight:600;color:var(--ink);background:none;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:2px;
-  text-underline-offset:5px}
+  text-underline-offset:5px;
+  transition:text-decoration-color .15s,background-color .15s,border-color .15s,transform .3s var(--settle)}
 .btn:hover{border-color:transparent;text-decoration-color:var(--accent)}
+/* Pressed, a button gives a little under the finger the moment it is down, not when it lifts. */
+.btn:active{transform:scale(.97);transition-duration:.15s,.15s,.15s,.08s}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);text-decoration:none}
 .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
 /* What is not out yet sits beside the others as words underlined with dots, since it leads nowhere yet. Its
    line is drawn as theirs is, the same weight at the same depth, so the row's underlines stay level. */
 .btn.soon{color:var(--muted);text-decoration-style:dotted;cursor:default}
 .btn.soon:hover{text-decoration-color:var(--line-2)}
+.btn.soon:active{transform:none}

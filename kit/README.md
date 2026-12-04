@@ -14,7 +14,7 @@ change in the projects.
 | `theme.js` | The theme switch (`#theme`) on every page; the wiki loads it before `wiki.js`. `Theme.showing()` says which theme is on screen. |
 | `content.js` | Renders a page from Markdown: `<main data-content="content.md">`, with `::: kind` blocks that the page defines. The format is documented at the top of the file. It also gives the pieces every front page draws with: `Content.button`, `Content.soon`, `Content.media`, `Content.away`. |
 | `island.js` | The top bar. It animates between pages, shrinks when the page is scrolled and marks the page or section being read. Load it right after `</header>` on every page. It also counts the visit, through Cloudflare Web Analytics, on the live host only. |
-| `lightbox.js` | Opens gallery images over the page with previous/next/close buttons, arrow keys and Escape: `Lightbox.wire('.gallery a')`. An element marked `data-live` (its value is the label a screen reader reads) opens as a scaled copy of itself, so an animated demo keeps moving. Styles are in `front.css`. |
+| `lightbox.js` | Opens gallery images over the page with previous/next/close buttons, arrow keys and Escape: `Lightbox.wire('.gallery a')`. On a touch screen a picture pulled down goes back to the gallery and one pushed sideways steps to the next. An element marked `data-live` (its value is the label a screen reader reads) opens as a scaled copy of itself, so an animated demo keeps moving. Styles are in `front.css`. |
 
 ## Colors
 
@@ -32,6 +32,41 @@ The older form, the four in light and again under `@media (prefers-color-scheme:
 `light-dark()` it was written as; read it through an element's computed `color` instead (Particles+'s
 `themed()` does). Text on a filled accent (a primary button) uses `--on-accent`: white in light mode, near
 black in dark mode. If that doesn't work with your accent, redefine `--on-accent` too.
+
+## Fonts
+
+Headings are set in Merriweather (`--display`), and each page asks for it in its own `<head>`, in the same
+request as the page's other faces, before `front.css` or `wiki.css`; `template.html` does so for the wiki.
+The kit no longer imports it: found from inside `base.css` it waited for two stylesheets in a row first.
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,400..800;1,18..144,400..800&family=…&display=swap" rel="stylesheet">
+```
+
+## Motion
+
+Two curves for the pages: `--spring` passes its end a little and comes back, for motion with a push behind
+it (a tile set down); `--settle` arrives without passing it, for a change of state (a press letting go, a
+filter's highlight sliding). A press shows the moment the pointer is down (`:active`): page buttons give a
+little, the island swells. The island moves on
+real springs (`--liquid` in CSS, `spring()` in `island.js`), as a drop of liquid: it overshoots a little and
+settles, thins while it stretches fast, its capsule stretches as it travels and comes under a finger that
+presses a link, and what it newly holds arrives as the Dynamic Island's contents do, small and out of a
+soft blur. Pressed it swells and lights where it was touched. Its capsule can be carried: held and moved
+along the island, it follows, and let go it settles on the nearest link, which is followed (on a touch
+screen at once from the capsule, from another link after a moment's rest, so the links can still be
+scrolled). Links
+have no hover pill: the capsule is the only one. That is the island's alone. Everywhere else things come in
+by fading, never out of a blur or rising into place, and the theme fades over the whole page at once:
+those are the entrances every page has now, and the kit's pages should not read as any page. With reduced
+motion nothing moves, but colors and opacity still cross over in .15s, and `Content.media` films hold still
+on their poster.
+
+The island is drawn as a drop of water on the screen (`--drop`, `--drop-filter`): nearly clear, dark along
+its top edge and bright along its foot, with two glints and a shadow under it, and the page's mark pressed
+into it. The frosted glass (`--glass`, `--glass-filter`, `--glass-rim`, `--glass-glow`, `--glass-shadow`)
+is for everything else that floats: the wiki's menu, Izomap's filters, Sudoku's arrows. With reduced
+transparency or more contrast both are solid.
 
 ## Buttons
 

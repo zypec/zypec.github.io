@@ -2,7 +2,7 @@
  * The bar at the top of every page is an island, and an island changes size by growing or shrinking,
  * never by jumping. Leaving a page it says how big it was; the next page of the same site, the
  * front page, the statistics or the wiki, opens its own island at that size and springs to its
- * own. Only what the new island holds that the old one did not comes into focus as it does: the
+ * own. Only what the new island holds that the old one did not fades in as it does: the
  * links and the theme switch that are the same on both stay where the eye left them. The wiki does
  * the same between its pages, where only the page's name in the island is written again.
  *
@@ -20,6 +20,28 @@ const Island = (() => {
   const KEY = 'zypec-island';
   const bar = () => document.querySelector('body > header');
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /**
+   * A spring as Apple's designers describe one: its response, about how long it takes in seconds, and
+   * its damping, how much it gives (1 not at all, less a little more). Given what is left of the way at
+   * the start, it says how much of it is gone at any moment (past 1 while it overshoots) and how long it
+   * takes to settle. Everything the island does moves on one of these, so it can be thrown past where it
+   * is going and come back, as a drop does, rather than run along a fixed curve.
+   */
+  /**
+   * How what is new in the island comes into it, as the Dynamic Island's contents do: a little small and
+   * out of a soft blur, growing to its size as it clears. Only inside the island, where it is Apple's own
+   * motion for a shape that changes what it holds; the pages' own words simply fade in (see the README).
+   */
+  const ARRIVING = [{opacity: 0, filter: 'blur(4px)', transform: 'scale(.86)'}, {opacity: 1, filter: 'blur(0)', transform: 'none'}];
+
+  function spring(response, damping) {
+    const w0 = 2 * Math.PI / response, decay = damping * w0, wd = w0 * Math.sqrt(1 - damping * damping);
+    return {
+      at: t => 1 + Math.exp(-decay * t) * (-Math.cos(wd * t) - decay / wd * Math.sin(wd * t)),
+      duration: Math.log(1000) / decay,
+    };
+  }
 
   /**
    * What one part of the island says, to tell a part that changed from one that did not. The theme
@@ -44,9 +66,10 @@ const Island = (() => {
   function measure() {
     const island = bar();
     if (!island) return null;
-    const box = island.getBoundingClientRect();
+    // Its own size, not the one a press is swelling it to as the reader leaves.
+    const box = island.getBoundingClientRect(), swollen = parseFloat(island.style.scale) || 1;
     const marked = current();
-    return {width: box.width, height: box.height, held: parts(island).map(said), mark: marked ? said(marked) : null};
+    return {width: box.width / swollen, height: box.height / swollen, held: parts(island).map(said), mark: marked ? said(marked) : null};
   }
 
   /**
@@ -143,7 +166,7 @@ const Island = (() => {
   }
 
   /**
-   * Grows or shrinks the island from the size it was to the size it is, and brings into focus the
+   * Grows or shrinks the island from the size it was to the size it is, and fades in the
    * parts it did not hold before. The size it goes to is measured with its own transitions off, as
    * it will stand once they are over.
    */
@@ -164,8 +187,7 @@ const Island = (() => {
     const dw = to.width - from.width, dh = to.height - from.height;
     if (Math.abs(dw) < 1 && Math.abs(dh) < 1) {
       for (const part of fresh)
-        running.push(part.animate([{opacity: 0, filter: 'blur(5px)'}, {opacity: 1, filter: 'blur(0)'}],
-          {duration: 420, delay: 120, easing: 'ease-out', fill: 'backwards'}));
+        running.push(part.animate(ARRIVING, {duration: 380, delay: 100, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards'}));
       if (!island.style.width) for (const [part] of ends(island)) land(part);
       Mark.from(from.mark);
       return null;
@@ -194,15 +216,24 @@ const Island = (() => {
       Object.assign(part.style, {position: 'relative', left: shift + 'px'});
       placed.push(part);
     }
-    // It moves as a drop of liquid does: drawn thin while it stretches, past its size for a moment,
-    // then settled. The squeeze and the overshoot scale with how far it goes, so a page's name
-    // changing in the wiki barely ripples while a jump between sites swells.
-    const squeeze = Math.min(6, Math.abs(dw) * 0.04), swell = Math.min(10, Math.abs(dw) * 0.05);
-    const sign = dw >= 0 ? 1 : -1;
-    const widths = [from.width, from.width + dw * 0.72, to.width + sign * swell, to.width];
-    const heights = [from.height, Math.min(from.height, to.height) - squeeze + dh * 0.5, to.height + squeeze * 0.4, to.height];
-    const offsets = [0, 0.42, 0.74, 1];
-    const timing = {duration: 720, easing: 'cubic-bezier(.33,.8,.3,1)'};
+    // It moves as a drop of liquid does, on a spring with the Dynamic Island's give: it runs a little
+    // past its new size and settles back. While it stretches fast it is drawn thin across, as a drop
+    // keeps its volume, and fills out again as it slows, so the squeeze follows the speed of the spring
+    // itself rather than a fixed moment. How far it overshoots and how thin it gets both grow with how
+    // far it goes: a page's name changing in the wiki barely ripples, a jump between sites swells.
+    // The spring is sampled into the keyframes, which run straight through (linear) between samples.
+    const {at: gone, duration} = spring(0.5, 0.72);
+    const SAMPLES = 48, offsets = [], widths = [], heights = [], speeds = [];
+    const pace = t => (gone(t + 0.004) - gone(Math.max(0, t - 0.004))) / (t > 0.004 ? 0.008 : t + 0.004);
+    for (let i = 0; i <= SAMPLES; i++) speeds.push(Math.abs(pace(duration * i / SAMPLES)));
+    const fastest = Math.max(...speeds) || 1, squeeze = Math.min(7, Math.abs(dw) * 0.045);
+    for (let i = 0; i <= SAMPLES; i++) {
+      const done = i === SAMPLES ? 1 : gone(duration * i / SAMPLES);
+      offsets.push(i / SAMPLES);
+      widths.push(from.width + dw * done);
+      heights.push(from.height + dh * done - (i === SAMPLES ? 0 : squeeze * speeds[i] / fastest));
+    }
+    const timing = {duration: duration * 1000, easing: 'linear'};
     const growing = island.animate(offsets.map((offset, at) => ({offset, width: widths[at] + 'px', height: heights[at] + 'px'})), timing);
     running.push(growing);
     // What the island holds stays where it ends while the island grows round it, from the middle;
@@ -224,8 +255,8 @@ const Island = (() => {
     // An end rides over whatever lies between it and the edge while the island grows, and the glass
     // cannot blur what is inside the island itself. So nothing is drawn under an end: each part waits
     // unseen until the island is wide enough for the ends to have passed it, worked out on the same
-    // keyframes as the island's width, and comes in then. What the island did not hold before comes
-    // into focus as it does.
+    // keyframes as the island's width, and comes in then. What the island did not hold before arrives
+    // as the Dynamic Island's contents do (ARRIVING); what it held only comes back into sight.
     const style = getComputedStyle(island), middle = to.left + to.width / 2;
     const reach = both.length < 2 || dw <= 0 ? null : [
       parseFloat(style.paddingLeft) + both[0][0].getBoundingClientRect().width,
@@ -233,17 +264,16 @@ const Island = (() => {
     for (const part of all) {
       if (both.some(([end]) => end === part)) {
         if (fresh.has(part))
-          running.push(part.animate([{opacity: 0, filter: 'blur(5px)'}, {opacity: 1, filter: 'blur(0)'}],
-            {duration: 420, delay: 120, easing: 'ease-out', fill: 'backwards'}));
+          running.push(part.animate(ARRIVING, {duration: 380, delay: 100, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards'}));
         continue;
       }
       const at = part.getBoundingClientRect();
       const clear = reach ? reached(Math.max(2 * (middle - at.left + reach[0]), 2 * (at.right - middle + reach[1])), widths, offsets) : 0;
       const start = Math.min(0.9, Math.max(clear, fresh.has(part) ? 0.17 : 0));
       if (start <= 0) continue;
-      const blur = fresh.has(part) ? 'blur(5px)' : 'blur(0)';
-      running.push(part.animate([{offset: 0, opacity: 0, filter: blur}, {offset: start, opacity: 0, filter: blur},
-        {offset: Math.min(1, start + (fresh.has(part) ? 0.35 : 0.14)), opacity: 1, filter: 'blur(0)'}], timing));
+      const [hidden, shown] = fresh.has(part) ? ARRIVING : [{opacity: 0}, {opacity: 1}];
+      running.push(part.animate([{offset: 0, ...hidden}, {offset: start, ...hidden},
+        {offset: Math.min(1, start + (fresh.has(part) ? 0.3 : 0.14)), ...shown}], timing));
     }
     Mark.follow(growing, from.mark);
     growing.finished.then(() => {
@@ -366,39 +396,203 @@ const Island = (() => {
     function box(part) {
       const island = bar(), at = part.getBoundingClientRect(), frame = island.getBoundingClientRect();
       if (!at.width) return null;
+      // Measured on screen but drawn inside the island, which swells a little while it is pressed.
+      const k = frame.width / (island.offsetWidth || frame.width) || 1;
       const sized = [...island.querySelectorAll('nav a, .links a, #theme')].find(one => one.getBoundingClientRect().height);
-      const height = Math.max(at.height, sized ? sized.getBoundingClientRect().height : 40);
+      const height = Math.max(at.height, sized ? sized.getBoundingClientRect().height : 40) / k;
       const gap = parseFloat(getComputedStyle(island).columnGap) || 24;
       const pad = part.matches('nav a, .links a') ? 0 : Math.min(12, gap / 2);
-      return {left: at.left - frame.left - pad, width: at.width + 2 * pad, height,
+      return {left: (at.left - frame.left) / k - pad, width: at.width / k + 2 * pad, height,
         middle: (at.top - frame.top + at.height / 2) / frame.height * 100};
     }
 
+    /*
+     * The capsule moves as a drop does, on a spring of its own run here frame by frame: where it is (now),
+     * where it is going (goal) and how fast its left edge and its width are moving. While it travels it
+     * is stretched along the way it goes and drawn thin across, more the faster it goes, filling out as
+     * it slows; it can be sent somewhere new at any moment and turns there from where it is, at the speed
+     * it has. Pressed (lift) it swells a little and darkens, as the glass of a tab bar rises under a thumb,
+     * and dragged it keeps up with the finger on a stiffer spring.
+     *
+     * The island answers a press too (sway): it grows a little on a livelier spring and lights up from
+     * where it was touched, and pulled past its last link it gives way a little in that direction (shove),
+     * as a drop held at one end does.
+     */
+    const springOf = (response, damping) => [(2 * Math.PI / response) ** 2, 4 * Math.PI * damping / response];
+    const LOOSE = springOf(0.42, 0.7), TIGHT = springOf(0.2, 0.86), SWAY = springOf(0.34, 0.58);
+    let now = null, goal = null, speed = {x: 0, w: 0}, lift = 0, lifted = false, dragging = false;
+    let sway = 0, swayed = 0, pressing = false, shove = 0, shoved = 0, pushed = 0, ticking = 0, then = 0;
+
+    function render() {
+      const island = bar(), capsule = element();
+      if (capsule && now) {
+        const fast = Math.abs(speed.x) + Math.abs(speed.w) * .5;
+        const stretch = Math.min(now.w * .45, fast * .028), thin = Math.min(.24, fast * .00012);
+        const w = now.w + stretch + lift * 8, h = now.h * (1 - thin) + lift * 5;
+        Object.assign(capsule.style, {width: w + 'px', height: h + 'px', top: now.middle + '%', marginTop: -h / 2 + 'px',
+          transform: `translateX(${now.x - (w - now.w) / 2}px)`});
+      }
+      if (!island) return;
+      const calm = Math.abs(sway) < .001 && Math.abs(shove) < .05;
+      island.style.scale = calm ? '' : String(1 + sway * .022);
+      island.style.translate = calm ? '' : `${shove}px 0`;
+      island.style.setProperty('--press', Math.max(0, Math.min(1, sway)).toFixed(3));
+    }
+
+    /** One step of a spring from {@code value} toward {@code to}: the new value and speed. */
+    function step([stiff, drag], value, velocity, to, dt) {
+      velocity += (-stiff * (value - to) - drag * velocity) * dt;
+      return [value + velocity * dt, velocity];
+    }
+
+    function tick(time) {
+      const dt = then ? Math.min(1 / 30, (time - then) / 1000) : 1 / 60;
+      then = time;
+      let resting = true;
+      if (now && goal) {
+        for (const key of ['x', 'w']) [now[key], speed[key]] = step(dragging ? TIGHT : LOOSE, now[key], speed[key], goal[key], dt);
+        now.h = goal.h;
+        now.middle = goal.middle;
+        lift += ((lifted ? 1 : 0) - lift) * (1 - Math.exp(-dt / .07));
+        resting = Math.abs(now.x - goal.x) < .3 && Math.abs(now.w - goal.w) < .3
+          && Math.abs(speed.x) < 6 && Math.abs(speed.w) < 6 && Math.abs(lift - (lifted ? 1 : 0)) < .01;
+        if (resting) {
+          now = {...goal};
+          speed = {x: 0, w: 0};
+          lift = lifted ? 1 : 0;
+        }
+      }
+      [sway, swayed] = step(SWAY, sway, swayed, pressing ? 1 : 0, dt);
+      [shove, shoved] = step(SWAY, shove, shoved, pushed, dt);
+      const settled = Math.abs(sway - (pressing ? 1 : 0)) < .002 && Math.abs(swayed) < .02
+        && Math.abs(shove - pushed) < .05 && Math.abs(shoved) < .5;
+      if (settled) { sway = pressing ? 1 : 0; swayed = 0; shove = pushed; shoved = 0; }
+      render();
+      ticking = resting && settled ? 0 : requestAnimationFrame(tick);
+    }
+
+    const run = () => { if (!ticking && !still()) { then = 0; ticking = requestAnimationFrame(tick); } };
+
     /**
      * Draws the capsule behind {@code part}, or hides it with none. One that was hidden is set behind
-     * its part before it fades in, rather than sliding there from wherever it was last seen.
+     * its part before it fades in, rather than sliding there from wherever it was last seen; with
+     * {@code instant} it is put there at once.
      */
     function draw(part, instant) {
       const capsule = element();
       if (!capsule) return;
       const shape = part ? box(part) : null;
-      const appearing = !instant && shape && capsule.style.opacity !== '1';
-      if (instant || appearing) capsule.style.transition = 'none';
-      if (shape) Object.assign(capsule.style, {width: shape.width + 'px', height: shape.height + 'px', top: shape.middle + '%',
-        marginTop: -shape.height / 2 + 'px', transform: `translateX(${shape.left}px)`});
-      if (appearing) { capsule.getBoundingClientRect(); capsule.style.transition = ''; }
+      const appearing = shape && capsule.style.opacity !== '1';
+      if (shape) {
+        goal = {x: shape.left, w: shape.width, h: shape.height, middle: shape.middle};
+        if (instant || appearing || !now || still()) {
+          cancelAnimationFrame(ticking);
+          ticking = 0;
+          now = {...goal};
+          speed = {x: 0, w: 0};
+          lift = lifted && !still() ? lift : 0;
+          render();
+          if (lifted && !still()) run();
+        } else run();
+      }
+      capsule.classList.toggle('lifted', Boolean(shape && lifted));
+      if (instant) capsule.style.transition = 'none';
       capsule.style.opacity = shape ? '1' : '0';
       if (instant) { capsule.getBoundingClientRect(); capsule.style.transition = ''; }
       shown = part;
     }
 
+    /*
+     * The link a finger holds down, which the capsule comes under until it lets go; or, once let go of,
+     * the link it was dropped on, which it stays under until the page has followed it there (landing),
+     * rather than going back to the section being left and coming again as the page scrolls.
+     */
+    let held = null, landing = 0;
+
     /**
-     * Puts the capsule where it belongs, sliding there unless {@code instant}. A part a phone hides (the
-     * gallery's link) leaves it hidden.
+     * Puts the capsule where it belongs, travelling there unless {@code instant}: under a link held down,
+     * or else behind the page being read. A part a phone hides (the gallery's link) leaves it hidden.
      */
     function place(instant) {
-      if (following) return;
-      draw(shownFor(current()), instant);
+      if (following || dragging) return;
+      if (landing && held === current()) { clearTimeout(landing); landing = 0; held = null; }
+      draw(shownFor(held || current()), instant);
+    }
+
+    /** Brings the capsule under {@code link}, lifted, while it is held; with none it goes back. */
+    function hold(link) {
+      clearTimeout(landing);
+      landing = 0;
+      held = link;
+      lifted = Boolean(link);
+      dragging = false;
+      pushed = 0;
+      place();
+      run();
+    }
+
+    /** Leaves the capsule under {@code link}, no longer lifted, until the page has followed it there. */
+    function land(link) {
+      hold(link);
+      lifted = false;
+      place();
+      landing = setTimeout(() => { landing = 0; held = null; place(); }, 1600);
+    }
+
+    /** The links the capsule can be dropped on: those of the island in view, from left to right. */
+    function stops() {
+      const island = bar();
+      if (!island) return [];
+      const frame = island.getBoundingClientRect();
+      return [...island.querySelectorAll('nav a, .links a')].filter(link => {
+        const at = link.getBoundingClientRect();
+        return link !== brand(island) && at.width && at.left >= frame.left - 1 && at.right <= frame.right + 1;
+      }).map(link => [link, box(link)]).filter(([, shape]) => shape);
+    }
+
+    /**
+     * Drags the capsule with the finger at {@code x} on screen: centered under it, as wide as the links
+     * either side of it make it there, and past the first or the last link held back more the further it
+     * is pulled, with the island giving way a little after it. Says which link it is nearest.
+     */
+    function drag(x) {
+      const island = bar(), all = stops();
+      if (!island || !all.length) return null;
+      const frame = island.getBoundingClientRect(), k = frame.width / (island.offsetWidth || frame.width) || 1;
+      const centers = all.map(([, shape]) => shape.left + shape.width / 2);
+      const at = (x - frame.left) / k, first = centers[0], last = centers[centers.length - 1];
+      const over = at < first ? at - first : at > last ? at - last : 0;
+      const given = over * 40 * .55 / (40 + .55 * Math.abs(over));
+      const middle = at - over + given;
+      let i = 0;
+      while (i < centers.length - 2 && centers[i + 1] < middle) i++;
+      const j = Math.min(i + 1, centers.length - 1);
+      const t = j === i ? 0 : Math.max(0, Math.min(1, (middle - centers[i]) / (centers[j] - centers[i])));
+      const width = all[i][1].width + (all[j][1].width - all[i][1].width) * t;
+      const nearest = centers.reduce((best, center, n) => Math.abs(center - middle) < Math.abs(centers[best] - middle) ? n : best, 0);
+      const capsule = element();
+      if (!capsule) return null;
+      if (capsule.style.opacity !== '1') draw(all[nearest][0], true);
+      dragging = true;
+      lifted = true;
+      capsule.classList.add('lifted');
+      goal = {x: middle - width / 2, w: width, h: all[i][1].height, middle: all[i][1].middle};
+      pushed = given * .35;
+      // With reduced motion it is put under the finger at once, and the island does not give way.
+      if (still()) { pushed = 0; now = {...goal}; render(); } else run();
+      return all[nearest][0];
+    }
+
+    /** Presses the island at a point on screen, or with none lets it go. */
+    function press(x, y) {
+      const island = bar();
+      pressing = x != null;
+      if (island && pressing) {
+        const frame = island.getBoundingClientRect(), k = frame.width / (island.offsetWidth || frame.width) || 1;
+        island.style.setProperty('--px', (x - frame.left) / k + 'px');
+        island.style.setProperty('--py', (y - frame.top) / k + 'px');
+      }
+      run();
     }
 
     const shownFor = part => part && part.getBoundingClientRect().width ? part : null;
@@ -445,8 +639,79 @@ const Island = (() => {
       } else place(true);
     }
 
-    return {place, follow, from, get shown() { return shown; }};
+    return {place, follow, from, hold, land, drag, press, get shown() { return shown; }};
   })();
+
+  /*
+   * A link pressed in the island draws the capsule under the finger at once, swollen a little, as a tab
+   * bar's glass comes under a thumb, and the island itself swells and lights up where it was touched.
+   * The capsule can then be carried: it follows the finger along the island, and let go, it settles on
+   * the link nearest it, which is followed as if it had been clicked. A finger on the capsule (the page
+   * being read) carries it at once; on another link it must rest a moment first, so a finger that only
+   * means to scroll the links on a phone still does, and the browser's scrolling cancels the press.
+   * The mouse carries it from any link at once. Let go without carrying it, a link is clicked as always.
+   */
+  const LINKS = 'header nav a, header .links a', PRESSED = LINKS + ', header #theme, header #navtoggle';
+  let pressed = null, swallow = false, clicking = false;
+  const gripped = new WeakSet();
+  // Only while a carry may begin are a finger's moves kept from scrolling the page or the links; the
+  // listener is on the island alone, so the rest of the page scrolls without waiting for it.
+  const grip = island => {
+    if (!island || gripped.has(island)) return;
+    gripped.add(island);
+    island.addEventListener('touchmove', event => { if (pressed && pressed.link && pressed.ready) event.preventDefault(); }, {passive: false});
+  };
+  grip(bar());
+  addEventListener('pointerdown', event => {
+    const island = bar(), part = event.button === 0 && event.target.closest ? event.target.closest(PRESSED) : null;
+    if (!island || !part || part === brand(island)) return;
+    grip(island);
+    const link = part.matches(LINKS) ? part : null, mouse = event.pointerType === 'mouse';
+    pressed = {link, id: event.pointerId, x: event.clientX, carried: false, ready: mouse || (link && link === Mark.shown), timer: 0};
+    Mark.press(event.clientX, event.clientY);
+    if (!link) return;
+    Mark.hold(link);
+    if (!pressed.ready) {
+      const mine = pressed;
+      mine.timer = setTimeout(() => { mine.ready = true; }, 260);
+    }
+  });
+  addEventListener('pointermove', event => {
+    if (!pressed || event.pointerId !== pressed.id || !pressed.link) return;
+    if (!pressed.carried && (!pressed.ready || Math.abs(event.clientX - pressed.x) < 6)) return;
+    pressed.carried = true;
+    Mark.drag(event.clientX);
+  }, {passive: true});
+  const letGo = event => {
+    if (!pressed || event.pointerId !== pressed.id) return;
+    const {link, carried, timer} = pressed;
+    clearTimeout(timer);
+    pressed = null;
+    Mark.press(null);
+    if (!link) return;
+    if (event.type === 'pointercancel') return Mark.hold(null);
+    if (!carried) return Mark.land(link);
+    // Carried, it is followed to where it was dropped, and the click the browser makes of the press (on
+    // the link it began on, when let go over it) is not.
+    const dropped = Mark.drag(event.clientX);
+    swallow = true;
+    setTimeout(() => { swallow = false; });
+    if (!dropped) return Mark.hold(null);
+    Mark.land(dropped);
+    clicking = true;
+    dropped.click();
+    clicking = false;
+  };
+  addEventListener('pointerup', letGo);
+  addEventListener('pointercancel', letGo);
+  addEventListener('click', event => {
+    if (!swallow || clicking || !event.target.closest || !event.target.closest(LINKS)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  // A link dragged would otherwise be picked up by the browser to be dropped somewhere else.
+  addEventListener('dragstart', event => { if (event.target.closest && event.target.closest(LINKS)) event.preventDefault(); });
+
 
   /**
    * Names the part of the island the page being read is, or with none (or the site's name) marks
@@ -472,8 +737,8 @@ const Island = (() => {
     for (const part of parts(island)) if (!held.has(said(part))) part.style.opacity = '0';
     for (const [part, side] of ends(island)) ride(part, side, 0, 0);
     // Pinned again whenever what the island holds changes, before that change is drawn: pinned only
-    // once a frame, a page's name the wiki wrote in showed for a frame before it was hidden to come
-    // into focus, so it seemed to arrive twice.
+    // once a frame, a page's name the wiki wrote in showed for a frame before it was hidden to fade
+    // in, so it seemed to arrive twice.
     const watch = new MutationObserver(() => { if (island.style.width) pin(island, held); });
     watch.observe(island, {childList: true, subtree: true, characterData: true});
     const holding = () => {

@@ -48,18 +48,18 @@ const Theme = (() => {
     dispatchEvent(new Event('themechange'));
   }
 
-  /** The new theme is uncovered by a circle growing from the button, where the browser can draw it. */
+  /**
+   * The new theme fades in over the old across the whole page at once, where the browser can draw it: cut
+   * at once, the whole screen going from light to dark was a flash. It used to be uncovered by a circle
+   * growing from the button, the reveal every theme switch has borrowed from the same snippet.
+   */
   function turn(theme) {
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply(theme);
-    const box = button.getBoundingClientRect();
-    const x = box.left + box.width / 2, y = box.top + box.height / 2;
-    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    if (!document.startViewTransition) return apply(theme);
     root.classList.add('theming');
     const turning = document.startViewTransition(() => apply(theme));
     turning.finished.finally(() => root.classList.remove('theming'));
-    turning.ready.then(() => root.animate(
-      {clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`]},
-      {duration: 600, easing: 'cubic-bezier(.65,0,.35,1)', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
+    turning.ready.then(() => root.animate({opacity: [0, 1]},
+      {duration: 260, easing: 'ease-out', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
   }
 
   if (button) button.onclick = () => turn(next());

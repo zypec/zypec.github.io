@@ -18,6 +18,9 @@
  * own size and scaled up to fit, so something that moves (an animated demo) keeps moving, in step with the
  * one in the gallery. Its value is what a screen reader says it opens.
  *
+ * On a touch screen the picture can be taken hold of: pulled down it goes home to the gallery, pushed
+ * sideways it gives way to the next or the previous one (see hold, below).
+ *
  * The dialog is built here, so a page only says which elements are its pictures. It takes the focus
  * itself when it opens: the browser would hand it to the first button, which then looked pressed on
  * every picture.
@@ -44,6 +47,7 @@ const Lightbox = (() => {
     document.body.appendChild(box);
     picture = box.querySelector('img');
     live = box.querySelector('.live');
+    grip();
 
     box.querySelectorAll('[data-step]').forEach(button => button.onclick = () => step(Number(button.dataset.step)));
     box.querySelector('[data-close]').onclick = close;
@@ -190,14 +194,136 @@ const Lightbox = (() => {
   async function close() {
     if (closing || !box.open) return;
     closing = true;
-    box.classList.remove('open');
+    box.classList.remove('open', 'dragging');
+    // From where it is on screen: let go of half way down the screen, it goes home from there, not from the
+    // middle it was dragged out of.
+    const from = {...settled(), ...(shown.style.transform ? {transform: shown.style.transform} : {})};
     const end = still() ? null : overThumbnail(items[at]);
-    await shown.animate(end ? [settled(), end] : [{opacity: 1}, {opacity: 0}],
+    shown.style.transform = '';
+    bar.style.opacity = '';
+    await shown.animate(end ? [from, end] : [{...from, opacity: 1}, {...from, opacity: 0}],
       {duration: end ? 340 : 160, easing: EASE, fill: 'forwards'}).finished.catch(() => {});
     box.close();
+    box.style.removeProperty('--dim');
     shown.getAnimations().forEach(animation => animation.cancel());
     live.replaceChildren();
     closing = false;
+  }
+
+  /**
+   * A picture held by a finger, as a phone's photos are: pulled down it comes away from its place,
+   * smaller and with the dark thinning behind it, and let go it goes home to the gallery or back to
+   * the middle, by where the pull was heading rather than only where it was let go of. Pushed sideways
+   * it is the next or the previous picture. It follows the finger from where it was taken hold of,
+   * and does nothing until the finger has moved far enough to say which way it means.
+   * A mouse keeps the buttons and the keys: a picture dragged across a desk is not how a desk works.
+   */
+  let held = null, dragged = false, bar = null;
+
+  /**
+   * Where a throw comes to rest, given how fast it was going (pixels a second), slowing as a
+   * scroll does: the further it was flung, the further it is taken to have been meant.
+   */
+  const project = (speed, rate = 0.998) => speed / 1000 * rate / (1 - rate);
+
+  /** How far a pull past where it can go is followed: less and less, as something on a spring gives. */
+  const band = (over, room) => over * room * .55 / (room + .55 * Math.abs(over));
+
+  function speedOf(moves) {
+    if (moves.length < 2) return [0, 0];
+    const [t0, x0, y0] = moves[0], [t1, x1, y1] = moves[moves.length - 1];
+    return t1 > t0 ? [(x1 - x0) / (t1 - t0) * 1000, (y1 - y0) / (t1 - t0) * 1000] : [0, 0];
+  }
+
+  function place(x, y, scale) {
+    const {width, height} = held.box;
+    shown.style.transform = `translate(${x + width * (1 - scale) / 2}px, ${y + height * (1 - scale) / 2}px) scale(${scale})`;
+  }
+
+  function hold(event) {
+    if (event.pointerType === 'mouse' || closing || !box.open || !shown.contains(event.target) || event.isPrimary === false) return;
+    // Taken hold of while it is still growing in, it is where the growing has got to.
+    shown.getAnimations().forEach(animation => animation.finish());
+    held = {x: event.clientX, y: event.clientY, way: null, moves: [[event.timeStamp, event.clientX, event.clientY]],
+      box: shown.getBoundingClientRect(), id: event.pointerId};
+    dragged = false;
+  }
+
+  function pull(event) {
+    if (!held || event.pointerId !== held.id) return;
+    const dx = event.clientX - held.x, dy = event.clientY - held.y;
+    held.moves.push([event.timeStamp, event.clientX, event.clientY]);
+    while (held.moves.length > 2 && event.timeStamp - held.moves[0][0] > 90) held.moves.shift();
+    if (!held.way) {
+      if (Math.hypot(dx, dy) < 10) return;
+      held.way = Math.abs(dy) > Math.abs(dx) ? 'down' : 'across';
+      dragged = true;
+      shown.setPointerCapture(event.pointerId);
+      box.classList.add('dragging');
+    }
+    if (held.way === 'down') {
+      // Down it comes away freely; up there is nowhere to go, so it only gives.
+      const y = dy > 0 ? dy : band(dy, innerHeight * .25);
+      const away = Math.max(0, y) / innerHeight;
+      place(dx * .6, y, 1 - Math.min(.4, away * .7));
+      box.style.setProperty('--dim', String(Math.max(.15, 1 - away * 1.6)));
+      bar.style.opacity = String(Math.max(0, 1 - away * 5));
+    } else {
+      place(items.length > 1 ? dx : band(dx, innerWidth * .25), 0, 1);
+    }
+  }
+
+  function letGo(event) {
+    if (!held || event.pointerId !== held.id) return;
+    const {way} = held, [vx, vy] = speedOf(held.moves);
+    const dx = event.clientX - held.x, dy = event.clientY - held.y;
+    const frame = held.box;
+    held = null;
+    if (!way) return;
+    // The click a pull ends in, if it ends in one, comes straight after; one after that is a click again.
+    setTimeout(() => { dragged = false; });
+    box.classList.remove('dragging');
+    const home = () => {
+      const now = shown.style.transform;
+      shown.style.transform = '';
+      box.style.removeProperty('--dim');
+      bar.style.opacity = '';
+      if (!still()) shown.animate([{transform: now}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)'});
+    };
+    if (way === 'down') {
+      if (event.type !== 'pointercancel' && dy + project(vy) > innerHeight * .22) close();
+      else home();
+      return;
+    }
+    const by = dx + project(vx) < -frame.width * .3 ? 1 : dx + project(vx) > frame.width * .3 ? -1 : 0;
+    if (!by || items.length < 2 || event.type === 'pointercancel') { home(); return; }
+    // Thrown off to its side, the next comes in from the other, at the pace the finger had.
+    const now = shown.style.transform;
+    shown.style.transform = '';
+    const out = shown.animate([{transform: now}, {transform: `translateX(${-by * Math.max(frame.width * .5, 120)}px)`, opacity: 0}],
+      {duration: still() ? 1 : Math.max(90, Math.min(200, 160000 / Math.max(1, Math.abs(vx)))), easing: 'ease-in', fill: 'forwards'});
+    // Kept unseen until the next has begun to come in: let go of at once, the one thrown off stood in the
+    // middle again for the moment the next took to load.
+    const gone = shown;
+    out.finished.then(() => {
+      gone.style.opacity = '0';
+      out.cancel();
+      step(by).then(() => { gone.style.opacity = ''; });
+    }, () => {});
+  }
+
+  function grip() {
+    bar = box.querySelector('.bar');
+    for (const element of [picture, live]) {
+      element.addEventListener('pointerdown', hold);
+      element.addEventListener('pointermove', pull);
+      element.addEventListener('pointerup', letGo);
+      element.addEventListener('pointercancel', letGo);
+      // The browser's own drag of an image would take the finger away from it.
+      element.addEventListener('dragstart', event => event.preventDefault());
+    }
+    // A pull let go of over the dark is not a click on it.
+    box.addEventListener('click', event => { if (dragged) event.stopImmediatePropagation(); }, true);
   }
 
   function wire(selector) {

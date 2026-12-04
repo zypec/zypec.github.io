@@ -609,8 +609,36 @@ const Wiki = (() => {
   const navToggle = document.getElementById('navtoggle');
   const phone = matchMedia('(max-width:860px)');
 
+  /**
+   * The contents closing on a phone, run back up into the bar the way they ran down from it, so they go
+   * where they came from instead of vanishing. Opened again before they are gone, they stop where they
+   * are and run down again from there.
+   */
+  let shutting = null;
+
   function openNav(open) {
     document.documentElement.style.setProperty('--head', Math.ceil(document.querySelector('header').getBoundingClientRect().bottom + 8) + 'px');
+    if (shutting) {
+      if (!open) return;
+      const run = shutting;
+      shutting = null;
+      run.reverse();
+    }
+    const shut = !open && nav.classList.contains('open') && phone.matches && nav.animate
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (shut) {
+      shutting = nav.animate([{clipPath: 'inset(0 0 0 0 round 22px)', opacity: 1},
+        {clipPath: 'inset(0 34% 100% 34% round 22px)', opacity: 0.5}], {duration: 300, easing: 'cubic-bezier(.4,0,.7,.2)'});
+      const run = shutting;
+      run.finished.then(() => {
+        if (shutting !== run) return;
+        shutting = null;
+        nav.classList.remove('open');
+      }, () => {});
+      document.body.classList.remove('navopen');
+      navToggle.setAttribute('aria-expanded', 'false');
+      return;
+    }
     nav.classList.toggle('open', open);
     document.body.classList.toggle('navopen', open && phone.matches);
     navToggle.setAttribute('aria-expanded', String(open));

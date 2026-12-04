@@ -95,11 +95,18 @@
     `<a class="btn${primary ? ' primary' : ''}" href="${escape(href)}"${away(href)}>${inline(words)}</a>`;
   /** What is not out yet, set beside the buttons as words underlined with dots, since it leads nowhere. */
   const soon = words => words ? `<span class="btn soon">${inline(words)}</span>` : '';
-  /** A picture, or a film that plays like one: on its own, silent, round and round. */
-  const media = (src, alt = '', {poster = '', loading = 'lazy'} = {}) => /\.(mp4|webm|mov)$/i.test(src)
-    ? `<video src="${escape(src)}"${poster ? ` poster="${escape(poster)}"` : ''} autoplay muted loop playsinline`
-      + `${alt ? ` aria-label="${escape(alt)}"` : ''}></video>`
-    : `<img src="${escape(src)}" alt="${escape(alt)}" loading="${loading}">`;
+  /**
+   * A picture, or a film that plays like one: on its own, silent, round and round. With reduced motion it
+   * holds still on its poster, or on its first frame where it has none, as the picture it stands for; a
+   * film looping forever is the very thing that setting asks a page not to do, and a stylesheet cannot
+   * stop one.
+   */
+  const media = (src, alt = '', {poster = '', loading = 'lazy'} = {}) => {
+    if (!/\.(mp4|webm|mov)$/i.test(src)) return `<img src="${escape(src)}" alt="${escape(alt)}" loading="${loading}">`;
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return `<video src="${escape(still && !poster ? src + '#t=0.1' : src)}"${poster ? ` poster="${escape(poster)}"` : ''}`
+      + `${still ? ' preload="metadata"' : ' autoplay'} muted loop playsinline${alt ? ` aria-label="${escape(alt)}"` : ''}></video>`;
+  };
 
   /** A block as its kind sees it: its fields, read one or all or split at |, and its body drawn. */
   function block(kind, head, body) {
