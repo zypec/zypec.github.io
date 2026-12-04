@@ -2,3 +2,6 @@
 CLAUDE.md
 drafts/
 .wrangler/
+.agents/
+.claude/
+skills-lock.json
