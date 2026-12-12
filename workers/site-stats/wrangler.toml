@@ -15,8 +15,8 @@ ALLOWED_ORIGINS = "https://zypec.github.io, http://localhost:8000"
 PARTICLES_VERSION = "1.0.2"
 
 # Where the downloads sent on through this worker are counted (schema.sql). Made once with
-# `npx wrangler d1 create zypec-downloads`, which prints the id below.
+# `npx wrangler d1 create zypec-downloads`, which printed the id below.
 [[d1_databases]]
 binding = "DOWNLOADS"
 database_name = "zypec-downloads"
-database_id = "the id wrangler d1 create prints"
+database_id = "bbf5e68f-7f6d-40c0-978e-75b89ad79a75"
