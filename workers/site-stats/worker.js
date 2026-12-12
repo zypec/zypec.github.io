@@ -7,6 +7,15 @@
  * minutes so a page reloaded again and again costs Cloudflare one query.
  *
  * GET /v1/visits?days=1|7|30, with `Authorization: Bearer <key>`.
+ *
+ * It also stands between a download and the file, so the archive's downloads are counted. GitHub
+ * Pages answers anything but GET and HEAD with 405, and SpigotMC sometimes sends its visitors on with
+ * a POST (after its Cloudflare check), so Particles' Spigot page links here: any method is taken and
+ * sent on with 303, which a browser always follows with GET.
+ *
+ * /particles/download[?from=spigot]  counted, then on to the archive's download page
+ * /particles/jar                     counted, then on to the jar itself
+ * GET /v1/downloads?days=1|7|30      the counts, with the key
  */
 
 const HOST = 'zypec.github.io';
@@ -17,17 +26,38 @@ const DAY = 24 * HOUR;
 
 const kept = new Map();
 
+/** What can be downloaded through here. The jar's version is PARTICLES_VERSION in wrangler.toml. */
+const DOWNLOADS = {
+  '/particles/download': {project: 'particles', source: 'page', to: () => 'https://zypec.github.io/archive/particles/download/'},
+  '/particles/jar': {project: 'particles', source: 'jar', to: env => `https://zypec.github.io/archive/particles/Particles-${env.PARTICLES_VERSION}.jar`}
+};
+
+/** Link previews and crawlers follow a download link too; they are sent on but not counted. */
+const NOT_A_PERSON = /bot|crawl|spider|slurp|preview|facebookexternalhit|embed/i;
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
+    const url = new URL(request.url);
+    const download = DOWNLOADS[url.pathname.replace(/\/$/, '')];
+    if (download) return sendOn(request, env, context, url, download);
+
     const cors = corsFor(request, env);
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
 
-    const url = new URL(request.url);
-    if (request.method !== 'GET' || url.pathname !== '/v1/visits') return reply({error: 'Not found.'}, 404, cors);
+    if (request.method !== 'GET' || (url.pathname !== '/v1/visits' && url.pathname !== '/v1/downloads'))
+      return reply({error: 'Not found.'}, 404, cors);
     if (!await authorized(request, env.STATS_KEY)) return reply({error: 'The key is not right.'}, 401, cors);
 
     const days = Number(url.searchParams.get('days') || 7);
     if (!RANGES.has(days)) return reply({error: 'days is 1, 7 or 30.'}, 400, cors);
+
+    if (url.pathname === '/v1/downloads') {
+      try {
+        return reply(await downloads(env, days), 200, cors);
+      } catch (error) {
+        return reply({error: String(error && error.message || error)}, 502, cors);
+      }
+    }
 
     try {
       const known = kept.get(days);
@@ -40,6 +70,37 @@ export default {
     }
   }
 };
+
+/**
+ * Counts the download after answering, so the visitor is never kept waiting on the count, and a
+ * count that fails (no database bound yet) still sends them on. Where a link came from is `from`,
+ * kept to a short word so a link nobody made cannot fill the table.
+ */
+function sendOn(request, env, context, url, download) {
+  const person = request.method !== 'HEAD' && !NOT_A_PERSON.test(request.headers.get('User-Agent') || '');
+  if (person && env.DOWNLOADS) {
+    const from = (url.searchParams.get('from') || '').toLowerCase();
+    const source = /^[a-z]{1,16}$/.test(from) ? `${download.source}:${from}` : download.source;
+    context.waitUntil(env.DOWNLOADS.prepare(
+      'INSERT INTO downloads (day, project, source, count) VALUES (?, ?, ?, 1) '
+      + 'ON CONFLICT (day, project, source) DO UPDATE SET count = count + 1')
+      .bind(iso(Date.now()).slice(0, 10), download.project, source).run().catch(() => {}));
+  }
+  return new Response(null, {status: 303, headers: {Location: download.to(env), 'Cache-Control': 'no-store'}});
+}
+
+/**
+ * The downloads of the range, by project and where they came from, beside every one counted since
+ * counting began. Days are UTC, today included, as the visits' longer ranges are.
+ */
+async function downloads(env, days) {
+  if (!env.DOWNLOADS) throw new Error('The worker has no DOWNLOADS database bound.');
+  const since = iso(Math.floor(Date.now() / DAY) * DAY - (days - 1) * DAY).slice(0, 10);
+  const {results} = await env.DOWNLOADS.prepare(
+    'SELECT project, source, SUM(CASE WHEN day >= ? THEN count ELSE 0 END) AS range, SUM(count) AS ever '
+    + 'FROM downloads GROUP BY project, source ORDER BY project, range DESC').bind(since).all();
+  return {days, since, rows: results.map(row => ({project: row.project, source: row.source, range: row.range || 0, ever: row.ever || 0}))};
+}
 
 function corsFor(request, env) {
   const origin = request.headers.get('Origin');

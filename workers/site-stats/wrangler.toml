@@ -11,3 +11,12 @@ preview_urls = false
 # The pages allowed to read the visits from a browser: the published site, and a local copy served
 # with `python3 -m http.server 8000`. Neither gets anything without the key.
 ALLOWED_ORIGINS = "https://zypec.github.io, http://localhost:8000"
+# The version the archive's Particles download hands out, at /particles/jar.
+PARTICLES_VERSION = "1.0.2"
+
+# Where the downloads sent on through this worker are counted (schema.sql). Made once with
+# `npx wrangler d1 create zypec-downloads`, which prints the id below.
+[[d1_databases]]
+binding = "DOWNLOADS"
+database_name = "zypec-downloads"
+database_id = "the id wrangler d1 create prints"

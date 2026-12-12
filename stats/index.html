@@ -142,16 +142,18 @@ async function load() {
   const key = stored();
   if (!key) return gate();
   body.replaceChildren(h('div', {class: 'notice'}, 'Reading the latest numbers…'));
-  let response;
+  let response, counted;
   try {
-    response = await fetch(`${WORKER}/v1/visits?days=${days()}`, {headers: {Authorization: `Bearer ${key}`}});
+    const asked = path => fetch(`${WORKER}/v1/${path}?days=${days()}`, {headers: {Authorization: `Bearer ${key}`}});
+    counted = asked('downloads').then(answer => answer.ok ? answer.json() : null).catch(() => null);
+    response = await asked('visits');
   } catch (offline) {
     return body.replaceChildren(h('div', {class: 'notice'}, 'The numbers could not be reached. Try again in a moment.'));
   }
   if (response.status === 401) { store(''); return gate('That key was not accepted.'); }
   const answer = await response.json().catch(() => ({}));
   if (!response.ok) return body.replaceChildren(h('div', {class: 'notice'}, `The numbers could not be read: ${answer.error || response.status}`));
-  draw(answer);
+  draw(answer, await counted);
 }
 
 function gate(error) {
@@ -169,7 +171,11 @@ function gate(error) {
   input.focus();
 }
 
-function draw(data) {
+/** The archive's projects as the downloads name them, and where a download was sent from. */
+const DOWNLOADED = {particles: 'Particles'};
+const SOURCES = {jar: 'The jar, from the download page', page: 'The download page', 'page:spigot': 'The download page, from SpigotMC'};
+
+function draw(data, downloaded) {
   const range = RANGES.find(([value]) => value === data.days);
   const {total, before} = data;
   const change = (now, then) => {
@@ -201,9 +207,28 @@ function draw(data) {
         rank(data.countries.map(row => ({...row, name: country(row.name)})), 'visits', total.visits, 10)),
       card('Devices', 'Visits by the kind of device.',
         rank(data.devices.map(row => ({...row, name: row.name ? row.name[0].toUpperCase() + row.name.slice(1) : 'Unknown'})), 'visits', total.visits, 5)),
-      card('Browsers', 'Visits by browser.', rank(data.browsers.map(row => ({...row, name: row.name || 'Unknown'})), 'visits', total.visits, 8))),
+      card('Browsers', 'Visits by browser.', rank(data.browsers.map(row => ({...row, name: row.name || 'Unknown'})), 'visits', total.visits, 8)),
+      downloads(downloaded)),
     h('p', {class: 'forget'}, `Counted up to ${new Date(data.to).toLocaleString()}. `,
       h('button', {type: 'button', onclick: () => { store(''); gate(); }}, 'Forget the key on this browser')));
+}
+
+/**
+ * The archive's downloads in the range, by where they were sent from, with every one since counting
+ * began beside the title. Nothing is drawn when the worker has no counts to give.
+ */
+function downloads(downloaded) {
+  if (!downloaded || !downloaded.rows) return null;
+  const rows = downloaded.rows.map(row => ({
+    name: `${DOWNLOADED[row.project] || row.project}: ${SOURCES[row.source] || row.source}`,
+    downloads: row.range,
+    ever: row.ever
+  }));
+  const jars = rows.filter((row, at) => downloaded.rows[at].source === 'jar');
+  const ever = jars.reduce((sum, row) => sum + row.ever, 0);
+  const inRange = rows.reduce((sum, row) => sum + row.downloads, 0);
+  return card('Downloads', `The archive's files, counted as they are handed out: ${number(ever)} jars since counting began.`,
+    rank(rows, 'downloads', inRange, 8), true);
 }
 
 function tile(value, label, note) {
