@@ -1,0 +1,46 @@
+/*
+ * The page for an address that isn't there, the same on every zypec site: GitHub Pages serves a site's
+ * 404.html at whatever address was missing. It is said kindly, and the 404 is drawn as a figure in a paper,
+ * a statistician's joke: a scatter plot on two axes whose points spell the number, in the site's accent, and
+ * the reader the one point that fell off the chart, set apart in another color and labelled "you". It holds
+ * still, as a figure does: points that scattered under the pointer read as every generated landing page,
+ * and a figure is read, not played with. lost.js draws it. A page loads this after front.css and its accent,
+ * and sets --outlier to a color that stands apart from its accent.
+ *
+ *   <main class="lost">
+ *     <figure class="figure"><canvas class="plot" id="plot" role="img" aria-label="…"></canvas>
+ *       <figcaption><b>Figure 404.</b> …</figcaption></figure>
+ *     <h1>…</h1><p class="said">… <code id="address"></code> …</p>
+ *     <div class="actions"><a class="btn primary" href="…">…</a><button class="btn" id="back" type="button" hidden>Go back</button></div>
+ *     <p class="more">…</p>
+ *   </main>
+ */
+:root{--outlier:light-dark(#d9762b,#f0a866)}
+
+main.lost{max-width:720px;padding-top:104px;text-align:center}
+
+/* The figure: the plot, and its caption numbered as the portfolio numbers its figures. */
+.lost .figure{max-width:520px;margin:0 auto 36px}
+.lost .plot{display:block;width:100%;height:210px}
+.lost .figure figcaption{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.lost .figure figcaption b{font:600 12.5px/1 var(--body);letter-spacing:.02em;color:var(--ink);margin-right:4px}
+/* The colors the plot reads, through an element's computed style (a token read directly comes back as
+   its light-dark()). lost.js makes the element. */
+.lost .inks{display:none;color:var(--accent);border-color:var(--outlier);outline-color:var(--muted);background-color:var(--line-2)}
+
+.lost h1{font:600 clamp(32px,5.4vw,46px)/1.12 var(--display);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lost .said{margin:16px auto 0;max-width:34em;font-size:17.5px;line-height:1.6;color:var(--ink-2);text-wrap:pretty}
+/* The address is the reader's own, shown as typed and broken anywhere rather than pushing a phone sideways. */
+.lost code{font:14.5px/1.5 var(--mono);color:var(--ink);background:var(--code-bg);box-shadow:inset 0 0 0 1px var(--line);
+  border-radius:6px;padding:2px 7px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lost .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin-top:28px}
+.lost button.btn{font:inherit;font-size:15px;background:none;cursor:pointer;color:var(--ink)}
+.lost .more{margin:22px 0 0;font-size:14.5px;color:var(--muted)}
+.lost .more a{color:var(--ink-2)}
+
+@media (max-width:640px){
+  main.lost{padding-top:84px}
+  .lost .plot{height:160px}
+  .lost .figure{margin-bottom:28px}
+  .lost .said{font-size:16.5px}
+}

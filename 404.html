@@ -19,34 +19,11 @@ try {
      every link in it starts from the root: a relative path would be read against the missing one. -->
 <link rel="stylesheet" href="/kit/front.css">
 <link rel="stylesheet" href="/accent.css">
+<link rel="stylesheet" href="/kit/lost.css">
 <style>
-/* A missing page, said kindly. The 404 is drawn as a figure in a paper, a statistician's joke: a scatter plot
-   on two axes whose points spell the number, and the reader the one point that fell off the chart, set apart
-   in a warm color and labelled "you". It holds still, as a figure does: points that scattered under the
-   pointer read as every generated landing page, and a figure is read, not played with. Then the way back,
-   and the projects to look at instead. */
-:root{--font-serif:Merriweather,Georgia,"Times New Roman",serif;
-  /* The point that is the reader: Particles+'s amber, the warmest color the sites have. */
-  --outlier:light-dark(#d9762b,#f0a866)}
-
-main.lost{max-width:720px;padding-top:104px;text-align:center}
-
-/* The figure: the plot, and its caption numbered as the portfolio numbers its figures. */
-.figure{max-width:520px;margin:0 auto 36px}
-.plot{display:block;width:100%;height:210px}
-.figure figcaption{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--muted)}
-.figure figcaption b{font:600 12.5px/1 var(--body);letter-spacing:.02em;color:var(--ink);margin-right:4px}
-/* The colors the plot reads, through an element's computed style (a token read directly comes back as
-   its light-dark()). */
-.inks{display:none;color:var(--accent);border-color:var(--outlier);outline-color:var(--muted);background-color:var(--line-2)}
-
-.lost h1{font:600 clamp(32px,5.4vw,46px)/1.12 var(--font-serif);letter-spacing:-.015em;margin:0;text-wrap:balance}
-.lost .said{margin:16px auto 0;max-width:34em;font-size:17.5px;line-height:1.6;color:var(--ink-2);text-wrap:pretty}
-/* The address is the reader's own, shown as typed and broken anywhere rather than pushing a phone sideways. */
-.lost code{font:14.5px/1.5 var(--mono);color:var(--ink);background:var(--code-bg);box-shadow:inset 0 0 0 1px var(--line);
-  border-radius:6px;padding:2px 7px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.lost .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin-top:28px}
-.lost button.btn{font:inherit;font-size:15px;background:none;cursor:pointer;color:var(--ink)}
+/* The portfolio's page for an address that isn't there: the kit's (lost.css), and below it the projects to
+   look at instead. The point that is the reader is Particles+'s amber, the warmest color the sites have. */
+:root{--outlier:light-dark(#d9762b,#f0a866)}
 
 /* What to look at instead: each project with its own mark, and its own color under the pointer. */
 .lost h2{font:600 13px/1.3 var(--body);letter-spacing:.01em;color:var(--muted);margin:72px 0 16px}
@@ -61,14 +38,8 @@ main.lost{max-width:720px;padding-top:104px;text-align:center}
 .projects span{font-size:13.5px;line-height:1.4;color:var(--muted)}
 /* The project whose folder the address was in leads, outlined in its color before it is pointed at. */
 .projects a.likely{box-shadow:inset 0 0 0 1.5px var(--c)}
-.lost .more{margin:22px 0 0;font-size:14.5px;color:var(--muted)}
-.lost .more a{color:var(--ink-2)}
 
 @media (max-width:640px){
-  main.lost{padding-top:84px}
-  .plot{height:160px}
-  .figure{margin-bottom:28px}
-  .lost .said{font-size:16.5px}
   .projects{grid-template-columns:minmax(0,1fr)}
   .lost h2{margin-top:56px}
 }
@@ -90,7 +61,6 @@ main.lost{max-width:720px;padding-top:104px;text-align:center}
     <canvas class="plot" id="plot" role="img" aria-label="A scatter plot whose points spell 404, with one point far from the rest labelled you"></canvas>
     <figcaption><b>Figure 404.</b> Every page on this site, and you.</figcaption>
   </figure>
-  <i class="inks" id="inks"></i>
   <h1>You've wandered off the chart</h1>
   <p class="said">There's nothing at <code id="address">this address</code>. The link may be old, or a letter slipped. No harm done: the way back is right here.</p>
   <div class="actions">
@@ -108,27 +78,16 @@ main.lost{max-width:720px;padding-top:104px;text-align:center}
   <p class="more">Finished projects are in the <a href="/archive/">archive</a>.</p>
 </main>
 
+<script src="/kit/lost.js"></script>
 <script>
 /*
- * The address that was asked for, and, when it lies inside one of the project sites (a page of Particles+
- * that moved, say), that project put first: GitHub serves this page for those sites' missing addresses too,
- * unless a site has a 404 page of its own. Folders are matched without case, since a mistyped address is as
- * often mistyped in case.
+ * When the address lies inside one of the project sites, that project goes first. A project's own missing
+ * pages have its own 404, so what reaches this page is a folder that isn't one of them: most often a
+ * project's name in the wrong case (/izomap/ for /Izomap/), since GitHub reads the folder's case exactly.
+ * Folders are matched here without it.
  */
 (() => {
-  // A malformed escape in the address (a lone %) cannot be decoded, and is then shown as it came.
-  let path = location.pathname;
-  try { path = decodeURI(path); } catch (malformed) {}
-  document.getElementById('address').textContent = location.host + path;
-
-  // Going back is offered only when the reader came from a page of these sites, where back still leads somewhere they know.
-  const back = document.getElementById('back');
-  if (history.length > 1 && document.referrer.startsWith(location.origin)) {
-    back.hidden = false;
-    back.addEventListener('click', () => history.back());
-  }
-
-  const folder = path.split('/')[1]?.toLowerCase();
+  const folder = location.pathname.split('/')[1]?.toLowerCase();
   const likely = folder && document.querySelector(`#projects a[data-site="${CSS.escape(folder)}"]`);
   if (!likely) return;
   likely.classList.add('likely');
@@ -136,122 +95,6 @@ main.lost{max-width:720px;padding-top:104px;text-align:center}
   const home = document.getElementById('home');
   home.href = likely.getAttribute('href');
   home.textContent = `Go to ${likely.dataset.name}`;
-})();
-
-/*
- * The plot: "404" set in a heavy sans on a scratch canvas, read back on a grid, and each lit cell drawn as a
- * point between two axes. One more point, the reader, sits apart at the top right. It is drawn once and
- * holds still; the first time, the points come in from left to right as a plot is drawn, by fading, and
- * with reduced motion they are simply there.
- */
-(() => {
-  const canvas = document.getElementById('plot');
-  const context = canvas.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const FACE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
-  let dots = [], you = null, axes = null, width = 0, height = 0, step = 0, inks = {}, shown = 1;
-
-  /** The page's colors as the theme shows them now, read through the hidden element's computed style. */
-  function readInks() {
-    const style = getComputedStyle(document.getElementById('inks'));
-    inks = {dot: style.color, you: style.borderTopColor, label: style.outlineColor, axis: style.backgroundColor};
-  }
-
-  function lay() {
-    width = canvas.clientWidth; height = canvas.clientHeight;
-    const ratio = devicePixelRatio || 1;
-    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-    // The axes, set in from the left and bottom; the points live in the box they open.
-    axes = {left: 1.5, bottom: height - 1.5, top: 4, right: width - 4};
-    const box = {left: axes.left + 14, right: axes.right - 4, top: axes.top + 8, bottom: axes.bottom - 14};
-
-    // The number is measured on a scratch canvas in CSS pixels, then sampled every step pixels.
-    const scratch = document.createElement('canvas');
-    scratch.width = Math.ceil(width); scratch.height = Math.ceil(height);
-    const ink = scratch.getContext('2d', {willReadFrequently: true});
-    const size = (box.bottom - box.top) * 1.08;
-    ink.font = `800 ${size}px ${FACE}`;
-    ink.textBaseline = 'middle'; ink.textAlign = 'center';
-    const numberWidth = ink.measureText('404').width;
-    // The number sits left of center, to leave the reader's point room on its right.
-    const center = box.left + (box.right - box.left) * .42;
-    const middle = (box.top + box.bottom) / 2;
-    ink.fillText('404', center, middle + size * .04);
-    step = Math.max(6, Math.round((box.bottom - box.top) / 22));
-    const pixels = ink.getImageData(0, 0, scratch.width, scratch.height).data;
-    dots = [];
-    for (let y = box.top + step / 2; y < box.bottom; y += step) {
-      for (let x = box.left + step / 2; x < box.right; x += step) {
-        if (pixels[(Math.floor(y) * scratch.width + Math.floor(x)) * 4 + 3] < 128) continue;
-        // Each point is nudged off the grid and given its own strength, from a seed, as measured points
-        // scatter a little: on a perfect grid it read as a display, not a plot.
-        const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453 % 1);
-        const angle = seed * 6.283, off = step * .14;
-        dots.push({x: x + Math.cos(angle) * off, y: y + Math.sin(angle) * off, r: step * (.3 + seed * .1), a: .62 + seed * .38});
-      }
-    }
-    const right = center + numberWidth / 2;
-    you = {x: right + (box.right - right) * .55, y: box.top + (box.bottom - box.top) * .12, r: Math.max(4.5, step * .55)};
-  }
-
-  function draw() {
-    context.clearRect(0, 0, width, height);
-
-    // Two axes and their ticks, hairlines in the page's rule color, as a paper's figure draws them.
-    context.strokeStyle = inks.axis; context.lineWidth = 1;
-    context.beginPath();
-    context.moveTo(axes.left, axes.top); context.lineTo(axes.left, axes.bottom); context.lineTo(axes.right, axes.bottom);
-    for (let i = 1; i <= 4; i++) {
-      const x = axes.left + (axes.right - axes.left) * i / 5, y = axes.bottom - (axes.bottom - axes.top) * i / 5;
-      context.moveTo(x, axes.bottom); context.lineTo(x, axes.bottom - 5);
-      context.moveTo(axes.left, y); context.lineTo(axes.left + 5, y);
-    }
-    context.stroke();
-
-    // The points, shown up to the share of the width the drawing has reached; the edge ends a fade past
-    // the right, so the last points arrive whole.
-    const edge = (width + 40) * shown;
-    context.fillStyle = inks.dot;
-    for (const dot of dots) {
-      const coming = Math.min(1, Math.max(0, (edge - dot.x) / 40));
-      if (!coming) continue;
-      context.globalAlpha = dot.a * coming;
-      context.beginPath(); context.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2); context.fill();
-    }
-    context.globalAlpha = Math.min(1, Math.max(0, (edge - you.x) / 40));
-    context.fillStyle = inks.you;
-    context.beginPath(); context.arc(you.x, you.y, you.r, 0, Math.PI * 2); context.fill();
-    context.fillStyle = inks.label;
-    context.font = `500 13px ${FACE}`;
-    context.textAlign = 'center'; context.textBaseline = 'top';
-    context.fillText('you', you.x, you.y + you.r + 6);
-    context.globalAlpha = 1;
-  }
-
-  /** The first drawing, left to right over a little under a second. */
-  function plot() {
-    if (still.matches) { shown = 1; draw(); return; }
-    const began = performance.now(), length = 900;
-    const frame = now => {
-      const t = Math.min(1, (now - began) / length);
-      shown = 1 - (1 - t) ** 3;
-      draw();
-      if (t < 1) requestAnimationFrame(frame);
-    };
-    shown = 0;
-    requestAnimationFrame(frame);
-  }
-
-  // The colors follow the theme switch and the system's theme; the layout follows the width.
-  const recolor = () => { readInks(); draw(); };
-  new MutationObserver(recolor).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-  let resized = 0;
-  addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { lay(); draw(); }, 100); });
-
-  readInks(); lay(); plot();
 })();
 </script>
 <script src="/kit/theme.js"></script>
