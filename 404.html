@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found · Emre Kaya</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235b3a9e'/%3E%3Cpath fill='%23fff' d='M30.88 73 30.37 71.94 52.7 32.1 56.61 27.21 41.82 28.14 38.27 39.11 32.96 38.31 33.57 25.45H68.93L69.57 26.41L47.3 66.12L43.52 71.21L59.17 69.7L64.03 57.64L69.57 58.66L67.9 73Z'/%3E%3C/svg%3E">
+<script>
+try {
+  const theme = localStorage.getItem('zypec-theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+} catch (unavailable) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,400..800;1,18..144,400..800&display=swap" rel="stylesheet">
+<!-- GitHub Pages serves this page at whatever address was missing, however deep, so everything it loads and
+     every link in it starts from the root: a relative path would be read against the missing one. -->
+<link rel="stylesheet" href="/kit/front.css">
+<link rel="stylesheet" href="/accent.css">
+<style>
+/* A missing page, said kindly. The 404 is drawn as a figure in a paper, a statistician's joke: a scatter plot
+   on two axes whose points spell the number, and the reader the one point that fell off the chart, set apart
+   in a warm color and labelled "you". It holds still, as a figure does: points that scattered under the
+   pointer read as every generated landing page, and a figure is read, not played with. Then the way back,
+   and the projects to look at instead. */
+:root{--font-serif:Merriweather,Georgia,"Times New Roman",serif;
+  /* The point that is the reader: Particles+'s amber, the warmest color the sites have. */
+  --outlier:light-dark(#d9762b,#f0a866)}
+
+main.lost{max-width:720px;padding-top:104px;text-align:center}
+
+/* The figure: the plot, and its caption numbered as the portfolio numbers its figures. */
+.figure{max-width:520px;margin:0 auto 36px}
+.plot{display:block;width:100%;height:210px}
+.figure figcaption{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.figure figcaption b{font:600 12.5px/1 var(--body);letter-spacing:.02em;color:var(--ink);margin-right:4px}
+/* The colors the plot reads, through an element's computed style (a token read directly comes back as
+   its light-dark()). */
+.inks{display:none;color:var(--accent);border-color:var(--outlier);outline-color:var(--muted);background-color:var(--line-2)}
+
+.lost h1{font:600 clamp(32px,5.4vw,46px)/1.12 var(--font-serif);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lost .said{margin:16px auto 0;max-width:34em;font-size:17.5px;line-height:1.6;color:var(--ink-2);text-wrap:pretty}
+/* The address is the reader's own, shown as typed and broken anywhere rather than pushing a phone sideways. */
+.lost code{font:14.5px/1.5 var(--mono);color:var(--ink);background:var(--code-bg);box-shadow:inset 0 0 0 1px var(--line);
+  border-radius:6px;padding:2px 7px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lost .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin-top:28px}
+.lost button.btn{font:inherit;font-size:15px;background:none;cursor:pointer;color:var(--ink)}
+
+/* What to look at instead: each project with its own mark, and its own color under the pointer. */
+.lost h2{font:600 13px/1.3 var(--body);letter-spacing:.01em;color:var(--muted);margin:72px 0 16px}
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left}
+.projects a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 14px;align-items:center;padding:16px 18px;
+  border-radius:var(--r);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:inherit;text-decoration:none;
+  transition:box-shadow .2s var(--settle),transform .2s var(--settle)}
+.projects a:hover{box-shadow:inset 0 0 0 1.5px var(--c)}
+.projects a:active{transform:scale(.98);transition-duration:.08s}
+.projects svg{grid-row:span 2;width:32px;height:32px}
+.projects b{font-size:16px;font-weight:650;color:var(--ink)}
+.projects span{font-size:13.5px;line-height:1.4;color:var(--muted)}
+/* The project whose folder the address was in leads, outlined in its color before it is pointed at. */
+.projects a.likely{box-shadow:inset 0 0 0 1.5px var(--c)}
+.lost .more{margin:22px 0 0;font-size:14.5px;color:var(--muted)}
+.lost .more a{color:var(--ink-2)}
+
+@media (max-width:640px){
+  main.lost{padding-top:84px}
+  .plot{height:160px}
+  .figure{margin-bottom:28px}
+  .lost .said{font-size:16.5px}
+  .projects{grid-template-columns:minmax(0,1fr)}
+  .lost h2{margin-top:56px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="var(--accent)"/><path fill="var(--bg)" d="M30.88 73 30.37 71.94 52.7 32.1 56.61 27.21 41.82 28.14 38.27 39.11 32.96 38.31 33.57 25.45H68.93L69.57 26.41L47.3 66.12L43.52 71.21L59.17 69.7L64.03 57.64L69.57 58.66L67.9 73Z"/></svg>Emre Kaya</a>
+  <nav>
+    <a href="/#projects">Projects</a>
+    <a href="/#contact">Contact</a>
+    <button id="theme" type="button" aria-live="polite"><span class="icon" aria-hidden="true"></span><span class="text"></span></button>
+  </nav>
+</header>
+<script src="/kit/island.js"></script>
+
+<main class="lost">
+  <figure class="figure">
+    <canvas class="plot" id="plot" role="img" aria-label="A scatter plot whose points spell 404, with one point far from the rest labelled you"></canvas>
+    <figcaption><b>Figure 404.</b> Every page on this site, and you.</figcaption>
+  </figure>
+  <i class="inks" id="inks"></i>
+  <h1>You've wandered off the chart</h1>
+  <p class="said">There's nothing at <code id="address">this address</code>. The link may be old, or a letter slipped. No harm done: the way back is right here.</p>
+  <div class="actions">
+    <a class="btn primary" id="home" href="/">Back to the portfolio</a>
+    <button class="btn" id="back" type="button" hidden>Go back</button>
+  </div>
+
+  <h2>Or have a look at what I'm making</h2>
+  <div class="projects" id="projects">
+    <a href="/ParticlesPlus/" data-site="particlesplus" data-name="Particles+" style="--c:#e08a3c"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#b0602a" d="M3 0h1v2H3zM3 5h1v2H3zM0 3h2v1H0zM5 3h2v1H5zM2 2h3v3H2z"/><path fill="#f1c79d" d="M3 3h1v1H3z"/></svg><b>Particles+</b><span>Particle effects with a web editor</span></a>
+    <a href="/Izomap/" data-site="izomap" data-name="Izomap" style="--c:#cf9c06"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#ecbd2c" d="M8 1 14.5 4.5 8 8 1.5 4.5z"/><path fill="#cf9c06" d="M1.5 4.5 8 8v7L1.5 11.5z"/><path fill="#7d5c00" d="M14.5 4.5 8 8v7l6.5-3.5z"/></svg><b>Izomap</b><span>Isometric photography printed onto maps</span></a>
+    <a href="/metrocrafter/" data-site="metrocrafter" data-name="MetroCrafter" style="--c:light-dark(#1f4fa3,#6ea0ff)"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6ea0ff" d="M3 2h10v9H3z"/><path fill="#cfe0ff" d="M4 3h8v3H4z"/><path fill="#1f4fa3" d="M3 11h10v1H3zM4 8h2v2H4zM10 8h2v2h-2zM2 13h2v1H2zM12 13h2v1h-2zM1 14h14v1H1z"/></svg><b>MetroCrafter</b><span>A Minecraft city run by its players</span></a>
+    <a href="/Sudoku/" data-site="sudoku" data-name="Sudoku" style="--c:light-dark(#0a66d8,#5aa7ff)"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="var(--ink)"/><path d="M9.5 9.5h11l-7.2 12.5" fill="none" stroke="#2a7cf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Sudoku</b><span>A Sudoku whose hints teach</span></a>
+  </div>
+  <p class="more">Finished projects are in the <a href="/archive/">archive</a>.</p>
+</main>
+
+<script>
+/*
+ * The address that was asked for, and, when it lies inside one of the project sites (a page of Particles+
+ * that moved, say), that project put first: GitHub serves this page for those sites' missing addresses too,
+ * unless a site has a 404 page of its own. Folders are matched without case, since a mistyped address is as
+ * often mistyped in case.
+ */
+(() => {
+  // A malformed escape in the address (a lone %) cannot be decoded, and is then shown as it came.
+  let path = location.pathname;
+  try { path = decodeURI(path); } catch (malformed) {}
+  document.getElementById('address').textContent = location.host + path;
+
+  // Going back is offered only when the reader came from a page of these sites, where back still leads somewhere they know.
+  const back = document.getElementById('back');
+  if (history.length > 1 && document.referrer.startsWith(location.origin)) {
+    back.hidden = false;
+    back.addEventListener('click', () => history.back());
+  }
+
+  const folder = path.split('/')[1]?.toLowerCase();
+  const likely = folder && document.querySelector(`#projects a[data-site="${CSS.escape(folder)}"]`);
+  if (!likely) return;
+  likely.classList.add('likely');
+  likely.parentNode.prepend(likely);
+  const home = document.getElementById('home');
+  home.href = likely.getAttribute('href');
+  home.textContent = `Go to ${likely.dataset.name}`;
+})();
+
+/*
+ * The plot: "404" set in a heavy sans on a scratch canvas, read back on a grid, and each lit cell drawn as a
+ * point between two axes. One more point, the reader, sits apart at the top right. It is drawn once and
+ * holds still; the first time, the points come in from left to right as a plot is drawn, by fading, and
+ * with reduced motion they are simply there.
+ */
+(() => {
+  const canvas = document.getElementById('plot');
+  const context = canvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const FACE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  let dots = [], you = null, axes = null, width = 0, height = 0, step = 0, inks = {}, shown = 1;
+
+  /** The page's colors as the theme shows them now, read through the hidden element's computed style. */
+  function readInks() {
+    const style = getComputedStyle(document.getElementById('inks'));
+    inks = {dot: style.color, you: style.borderTopColor, label: style.outlineColor, axis: style.backgroundColor};
+  }
+
+  function lay() {
+    width = canvas.clientWidth; height = canvas.clientHeight;
+    const ratio = devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    // The axes, set in from the left and bottom; the points live in the box they open.
+    axes = {left: 1.5, bottom: height - 1.5, top: 4, right: width - 4};
+    const box = {left: axes.left + 14, right: axes.right - 4, top: axes.top + 8, bottom: axes.bottom - 14};
+
+    // The number is measured on a scratch canvas in CSS pixels, then sampled every step pixels.
+    const scratch = document.createElement('canvas');
+    scratch.width = Math.ceil(width); scratch.height = Math.ceil(height);
+    const ink = scratch.getContext('2d', {willReadFrequently: true});
+    const size = (box.bottom - box.top) * 1.08;
+    ink.font = `800 ${size}px ${FACE}`;
+    ink.textBaseline = 'middle'; ink.textAlign = 'center';
+    const numberWidth = ink.measureText('404').width;
+    // The number sits left of center, to leave the reader's point room on its right.
+    const center = box.left + (box.right - box.left) * .42;
+    const middle = (box.top + box.bottom) / 2;
+    ink.fillText('404', center, middle + size * .04);
+    step = Math.max(6, Math.round((box.bottom - box.top) / 22));
+    const pixels = ink.getImageData(0, 0, scratch.width, scratch.height).data;
+    dots = [];
+    for (let y = box.top + step / 2; y < box.bottom; y += step) {
+      for (let x = box.left + step / 2; x < box.right; x += step) {
+        if (pixels[(Math.floor(y) * scratch.width + Math.floor(x)) * 4 + 3] < 128) continue;
+        // Each point is nudged off the grid and given its own strength, from a seed, as measured points
+        // scatter a little: on a perfect grid it read as a display, not a plot.
+        const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453 % 1);
+        const angle = seed * 6.283, off = step * .14;
+        dots.push({x: x + Math.cos(angle) * off, y: y + Math.sin(angle) * off, r: step * (.3 + seed * .1), a: .62 + seed * .38});
+      }
+    }
+    const right = center + numberWidth / 2;
+    you = {x: right + (box.right - right) * .55, y: box.top + (box.bottom - box.top) * .12, r: Math.max(4.5, step * .55)};
+  }
+
+  function draw() {
+    context.clearRect(0, 0, width, height);
+
+    // Two axes and their ticks, hairlines in the page's rule color, as a paper's figure draws them.
+    context.strokeStyle = inks.axis; context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(axes.left, axes.top); context.lineTo(axes.left, axes.bottom); context.lineTo(axes.right, axes.bottom);
+    for (let i = 1; i <= 4; i++) {
+      const x = axes.left + (axes.right - axes.left) * i / 5, y = axes.bottom - (axes.bottom - axes.top) * i / 5;
+      context.moveTo(x, axes.bottom); context.lineTo(x, axes.bottom - 5);
+      context.moveTo(axes.left, y); context.lineTo(axes.left + 5, y);
+    }
+    context.stroke();
+
+    // The points, shown up to the share of the width the drawing has reached; the edge ends a fade past
+    // the right, so the last points arrive whole.
+    const edge = (width + 40) * shown;
+    context.fillStyle = inks.dot;
+    for (const dot of dots) {
+      const coming = Math.min(1, Math.max(0, (edge - dot.x) / 40));
+      if (!coming) continue;
+      context.globalAlpha = dot.a * coming;
+      context.beginPath(); context.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2); context.fill();
+    }
+    context.globalAlpha = Math.min(1, Math.max(0, (edge - you.x) / 40));
+    context.fillStyle = inks.you;
+    context.beginPath(); context.arc(you.x, you.y, you.r, 0, Math.PI * 2); context.fill();
+    context.fillStyle = inks.label;
+    context.font = `500 13px ${FACE}`;
+    context.textAlign = 'center'; context.textBaseline = 'top';
+    context.fillText('you', you.x, you.y + you.r + 6);
+    context.globalAlpha = 1;
+  }
+
+  /** The first drawing, left to right over a little under a second. */
+  function plot() {
+    if (still.matches) { shown = 1; draw(); return; }
+    const began = performance.now(), length = 900;
+    const frame = now => {
+      const t = Math.min(1, (now - began) / length);
+      shown = 1 - (1 - t) ** 3;
+      draw();
+      if (t < 1) requestAnimationFrame(frame);
+    };
+    shown = 0;
+    requestAnimationFrame(frame);
+  }
+
+  // The colors follow the theme switch and the system's theme; the layout follows the width.
+  const recolor = () => { readInks(); draw(); };
+  new MutationObserver(recolor).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  let resized = 0;
+  addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { lay(); draw(); }, 100); });
+
+  readInks(); lay(); plot();
+})();
+</script>
+<script src="/kit/theme.js"></script>
+</body>
+</html>
